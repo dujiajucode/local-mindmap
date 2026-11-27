@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>本机思维导图</title>
+    <link rel="stylesheet" href="./workbench.css">
+    <script defer src="./workbench.js"></script>
+  </head>
+  <body>
+    <header class="workbench-header">
+      <div class="shell header-inner">
+        <span class="brand">
+          <span class="brand-mark" aria-hidden="true"><span class="icon icon-map"></span></span>
+          本机思维导图
+        </span>
+        <div class="header-actions">
+          <button class="quiet-button" type="button" data-action="connect">连接 Codex</button>
+          <button class="quiet-button" type="button" data-action="preferences" aria-haspopup="dialog">
+            <span class="icon icon-settings" aria-hidden="true"></span>
+            偏好设置
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="workspace-intro" aria-labelledby="workspace-title">
+        <span class="workspace-eyebrow">LOCAL MIND MAP</span>
+        <h1 id="workspace-title">工作台</h1>
+        <p>把零散的想法，整理成清晰的脉络。</p>
+      </section>
+      <div class="quick-actions" role="group" aria-label="导图操作">
+        <button class="button action-card primary" type="button" data-action="new">
+          <span class="action-icon" aria-hidden="true"><span class="icon icon-plus"></span></span>
+          <span class="action-copy"><strong>新建导图</strong><small>从空白画布开始</small></span>
+          <span class="action-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="button action-card" type="button" data-action="open">
+          <span class="action-icon" aria-hidden="true"><span class="icon icon-folder"></span></span>
+          <span class="action-copy"><strong>打开导图</strong><small>继续本地文件</small></span>
+          <span class="action-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="button action-card" type="button" data-action="templates" aria-haspopup="dialog">
+          <span class="action-icon" aria-hidden="true"><span class="icon icon-tiles"></span></span>
+          <span class="action-copy"><strong>从模板新建</strong><small>快速搭建结构</small></span>
+          <span class="action-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="button action-card" type="button" data-action="import">
+          <span class="action-icon" aria-hidden="true"><span class="icon icon-import"></span></span>
+          <span class="action-copy"><strong>导入 Markdown</strong><small>转换为大纲导图</small></span>
+          <span class="action-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+      <p id="status" class="action-status" role="status"></p>
+      <section class="recents" aria-labelledby="recent-title">
+        <div class="recent-heading">
+          <div class="recent-heading-copy">
+            <h2 id="recent-title">最近文件</h2>
+            <p>接着上次的灵感继续</p>
+          </div>
+          <div class="recent-heading-actions">
+            <label class="recent-search" id="recent-search-label" hidden>
+              <span class="icon icon-search" aria-hidden="true"></span>
+              <input id="recent-search" type="search" aria-label="搜索最近文件" placeholder="搜索最近文件">
+            </label>
+            <div class="recent-actions" id="manage-recents" hidden>
+              <button class="recent-more" type="button" data-action="manage-recents" aria-label="管理最近文件" aria-controls="manage-recents-menu" aria-expanded="false" title="管理最近文件">
+                <span class="icon icon-more" aria-hidden="true"></span>
+              </button>
+              <div class="recent-menu" id="manage-recents-menu" hidden>
+                <button type="button" data-action="confirm-clear-recents" aria-haspopup="dialog">清除最近记录…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="recent-panel" id="recent-panel" aria-busy="true">
+          <div id="recent-columns" class="recent-columns" hidden aria-hidden="true">
+            <span>文件名</span>
+            <span>最近修改</span>
+          </div>
+          <ul id="recent-files" aria-label="最近打开的导图"></ul>
+          <p id="loading-recents" class="recent-message">正在读取最近文件…</p>
+          <div id="empty-recents" class="recent-empty" hidden>
+            <span class="empty-illustration" aria-hidden="true">
+              <span class="empty-node empty-node-root"></span>
+              <span class="empty-node empty-node-top"></span>
+              <span class="empty-node empty-node-bottom"></span>
+            </span>
+            <p class="empty-title">从第一份导图开始</p>
+            <p class="empty-description">你的最近文件会显示在这里，方便随时继续。</p>
+            <button class="text-button empty-action" type="button" data-action="open">
+              <span class="icon icon-folder" aria-hidden="true"></span>
+              打开已有导图
+            </button>
+          </div>
+          <div id="no-matches" class="recent-message" hidden>
+            <p>没有匹配的文件</p>
+            <button class="text-button" type="button" data-action="clear-search">清除搜索</button>
+          </div>
+          <div id="recent-error" class="recent-message" hidden>
+            <p>无法读取最近文件。</p>
+            <button class="text-button" type="button" data-action="reload-recents">重新读取</button>
+          </div>
+        </div>
+      </section>
+      <footer class="workspace-footer">
+        <span class="privacy-indicator" aria-hidden="true"></span>
+        文件仅保存在本机
+        <span aria-hidden="true">·</span>
+        离线也能安心创作
+      </footer>
+    </main>
+    <dialog class="dialog clear-recents-dialog" id="clear-recents" role="alertdialog" aria-labelledby="clear-recents-title" aria-describedby="clear-recents-description">
+      <form id="clear-recents-form">
+        <header class="dialog-header">
+          <h2 id="clear-recents-title">清除最近记录？</h2>
+        </header>
+        <p class="dialog-description" id="clear-recents-description">此操作会清空整个最近文件列表。导图文件会保留在原来的位置。</p>
+        <footer class="dialog-footer">
+          <p class="action-status dialog-status" id="clear-recents-status" role="status"></p>
+          <button class="button" type="button" data-close-dialog autofocus>取消</button>
+          <button class="button destructive" type="submit">清除记录</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog class="dialog template-dialog" id="templates" aria-labelledby="templates-title">
+      <form id="template-form">
+        <header class="dialog-header">
+          <h2 id="templates-title">从模板新建</h2>
+        </header>
+        <div class="template-body">
+          <fieldset class="template-options" id="template-options" aria-label="选择模板"></fieldset>
+          <section class="template-preview" aria-label="模板预览">
+            <div class="template-map">
+              <span class="template-root" id="template-root"></span>
+              <ul class="template-branches" id="template-branches"></ul>
+            </div>
+          </section>
+        </div>
+        <footer class="dialog-footer">
+          <p id="template-status" class="action-status dialog-status" role="status"></p>
+          <button class="button" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">使用模板</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog class="dialog preferences-dialog" id="preferences" aria-labelledby="preferences-title">
+      <form id="preferences-form">
+        <header class="dialog-header">
+          <h2 id="preferences-title">偏好设置</h2>
+        </header>
+        <div class="preference-tabs" role="tablist" aria-label="设置分类">
+          <button class="quiet-button" type="button" id="preference-tab-general" role="tab" aria-selected="true" aria-controls="preference-general" data-preference-tab="general">通用</button>
+          <button class="quiet-button" type="button" id="preference-tab-files" role="tab" aria-selected="false" aria-controls="preference-files" tabindex="-1" data-preference-tab="files">文件与备份</button>
+          <button class="quiet-button" type="button" id="preference-tab-editing" role="tab" aria-selected="false" aria-controls="preference-editing" tabindex="-1" data-preference-tab="editing">编辑</button>
+          <button class="quiet-button" type="button" id="preference-tab-integrations" role="tab" aria-selected="false" aria-controls="preference-integrations" tabindex="-1" data-preference-tab="integrations">集成</button>
+        </div>
+        <div class="preferences-body">
+          <section class="preference-group" id="preference-general" role="tabpanel" aria-labelledby="preference-tab-general">
+            <div class="preference">
+              <label for="appearance">界面外观</label>
+              <select id="appearance" name="appearance">
+                <option value="system">跟随系统</option>
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+              </select>
+            </div>
+            <div class="preference-controls">
+              <button class="quiet-button preference-reset" type="button" data-reset-preferences="general" aria-label="恢复默认（通用）">恢复默认</button>
+            </div>
+          </section>
+          <section class="preference-group" id="preference-files" role="tabpanel" aria-labelledby="preference-tab-files" hidden>
+            <div class="preference">
+              <div>
+                <label for="auto-save">自动保存</label>
+                <small id="auto-save-note">保存已命名的完整导图。导入替换、恢复版本和 Codex 修改仍需手动保存。</small>
+              </div>
+              <input type="checkbox" id="auto-save" name="auto-save" aria-describedby="auto-save-note">
+            </div>
+            <div class="preference-controls">
+              <button class="quiet-button preference-reset" type="button" data-reset-preferences="files" aria-label="恢复默认（文件与备份）">恢复默认</button>
+            </div>
+          </section>
+          <section class="preference-reference" id="preference-editing" role="tabpanel" aria-labelledby="preference-tab-editing" tabindex="0" hidden>
+            <h3>常用快捷键</h3>
+            <dl class="preference-shortcuts">
+              <div><dt>添加子节点</dt><dd><kbd>Tab</kbd></dd></div>
+              <div><dt>添加同级节点</dt><dd><kbd data-alternate-shortcut="Enter">Return</kbd></dd></div>
+              <div><dt>编辑节点标题</dt><dd><kbd>F2</kbd></dd></div>
+              <div><dt>查找节点</dt><dd><kbd data-alternate-shortcut="Ctrl+F">⌘F</kbd></dd></div>
+              <div><dt>撤销</dt><dd><kbd data-alternate-shortcut="Ctrl+Z">⌘Z</kbd></dd></div>
+              <div><dt>重做</dt><dd><kbd data-alternate-shortcut="Ctrl+Shift+Z">⇧⌘Z</kbd></dd></div>
+              <div><dt>保存</dt><dd><kbd data-alternate-shortcut="Ctrl+S">⌘S</kbd></dd></div>
+              <div><dt>另存为</dt><dd><kbd data-alternate-shortcut="Ctrl+Shift+S">⇧⌘S</kbd></dd></div>
+            </dl>
+            <p>完整列表见编辑器的「文件操作 → 键盘快捷键」。</p>
+          </section>
+          <section id="preference-integrations" role="tabpanel" aria-labelledby="preference-tab-integrations" hidden>
+            <div class="preference preference-group">
+              <div>
+                <span>Codex</span>
+                <small>复制注册命令或 MCP 配置。</small>
+              </div>
+              <button class="button" type="button" data-action="connect-from-preferences" aria-haspopup="dialog">连接 Codex…</button>
+            </div>
+            <p id="preferences-connect-status" class="action-status" role="status"></p>
+          </section>
+        </div>
+        <footer class="dialog-footer">
+          <p id="preferences-status" class="action-status dialog-status" role="status"></p>
+          <button class="button" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存设置</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>

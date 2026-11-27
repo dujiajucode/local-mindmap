@@ -1,0 +1,33 @@
+{
+  "name": "local-mindmap",
+  "productName": "本机思维导图",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "engines": { "node": "^22.22.2 || ^24.15.0 || >=26.0.0" },
+  "config": { "forge": "./forge.config.mjs" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "web": "node scripts/launch.mjs",
+    "open": "node scripts/launch.mjs",
+    "install:mac": "bash scripts/install-mac.sh",
+    "desktop": "node scripts/desktop-dev.mjs",
+    "package:mac": "node scripts/desktop-package.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "dompurify": "3.5.0",
+    "jsdom": "31.0.1",
+    "katex": "0.19.1",
+    "open": "10.2.0",
+    "pdf-lib": "1.17.1",
+    "ws": "8.23.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.0.1",
+    "electron": "45.5.0"
+  }
+}

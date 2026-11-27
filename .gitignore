@@ -1,0 +1,7 @@
+node_modules/
+vendor/
+build/
+.playwright-cli/
+.mindmap-vendor-*/
+.DS_Store
+/*.smm

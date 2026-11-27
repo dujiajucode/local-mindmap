@@ -1,0 +1,16 @@
+{
+  "layout": "logicalStructure",
+  "theme": { "template": "avocado", "config": {} },
+  "root": {
+    "data": { "uid": "project", "text": "项目计划", "expand": true },
+    "children": [
+      {
+        "data": { "uid": "milestones", "text": "里程碑", "expand": false },
+        "children": [
+          { "data": { "uid": "release", "text": "发布准备" }, "children": [] }
+        ]
+      },
+      { "data": { "uid": "review", "text": "收集反馈" }, "children": [] }
+    ]
+  }
+}
