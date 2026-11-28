@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">思枝 .smm 思维导图文件</title>
+  <defs>
+    <linearGradient id="paper" x1="30" y1="13" x2="96" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EBE5FF"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="78" y1="35" x2="92" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D6CCFA"/>
+      <stop offset="1" stop-color="#B5A3F1"/>
+    </linearGradient>
+    <linearGradient id="footer" x1="24" y1="94" x2="104" y2="117" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6450DD"/>
+      <stop offset="1" stop-color="#4935B8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-15%" width="140%" height="135%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.3" flood-color="#352570" flood-opacity=".24"/>
+    </filter>
+  </defs>
+  <path d="M34 10H77.5Q79.9 10 81.6 11.7L102.3 32.4Q104 34.1 104 36.5V107A10 10 0 0 1 94 117H34A10 10 0 0 1 24 107V20A10 10 0 0 1 34 10Z"
+    fill="url(#paper)" stroke="#ADA0E3" stroke-width="1.3" filter="url(#shadow)"/>
+  <path d="M77.5 10.6Q79.6 10.7 81.2 12.2L101.8 32.8Q103.3 34.4 103.4 36.5H85A7.5 7.5 0 0 1 77.5 29Z"
+    fill="url(#fold)"/>
+  <path d="M77.5 11V29A7.5 7.5 0 0 0 85 36.5H103" fill="none" stroke="#9985E2" stroke-width="1.05"/>
+  <g transform="translate(23 26) scale(.62)" fill="#5846D2">
+    <path d="M39 94C58 80 75 54 72 33M59.7 72.5C56 58 46 47 34 44M67.7 61C77 57 88 56 97 59"
+      fill="none" stroke="#5846D2" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="39" cy="94" r="11"/>
+    <circle cx="34" cy="44" r="8"/>
+    <circle cx="97" cy="59" r="8"/>
+    <path d="M65 33C63 27 70 21 81 19C83 30 79 39 72 39C68 39 66 37 65 33Z"
+      fill="#DFF69B" stroke="#5846D2" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <path d="M24 94H104V107A10 10 0 0 1 94 117H34A10 10 0 0 1 24 107Z" fill="url(#footer)"/>
+  <g id="extension" aria-hidden="true">
+    <circle cx="45" cy="109.2" r="1.25" fill="#FBFAFF"/>
+    <g fill="none" stroke="#FBFAFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M55.8 102.7C53.7 100.9 49.6 101.4 49.6 103.7C49.6 106.2 56.4 105.1 56.4 107.8C56.4 110.6 51.9 111.3 49.2 109.3"/>
+      <path d="M60.2 110V102M60.2 104.5C60.2 101 65.2 100.9 65.2 104.5V110M65.2 104.5C65.2 101 70.2 100.9 70.2 104.5V110"/>
+      <path d="M73.7 110V102M73.7 104.5C73.7 101 78.7 100.9 78.7 104.5V110M78.7 104.5C78.7 101 83.7 100.9 83.7 104.5V110"/>
+    </g>
+  </g>
+</svg>

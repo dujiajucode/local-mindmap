@@ -36,13 +36,16 @@ const fullDate = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'lon
 const fullDateTime = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23' })
 const sizeNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 })
 const sizeUnits = ['字节', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB']
+const mac = /Mac/i.test(navigator.userAgentData?.platform ?? navigator.platform)
+const fileBrowser = mac ? '访达' : '文件夹'
 const messages = {
-  new: ['正在新建导图…', '无法新建导图。'],
-  open: ['正在打开导图…', '无法打开导图。'],
+  new: ['正在新建导图…', '无法新建导图，请重试。'],
+  open: ['正在打开导图…', '无法打开导图，请重新选择文件。'],
   recent: ['正在打开导图…', '无法打开最近文件。'],
+  about: ['', '无法打开关于窗口，请重试。'],
   import: ['正在导入 Markdown…', '无法导入 Markdown。'],
-  connect: ['正在连接 Codex…', '无法连接 Codex。'],
-  'reveal-recent': ['正在查看文件位置…', '无法在文件夹中显示该文件。'],
+  connect: ['正在准备 Codex 配置…', '无法获取 Codex 配置，请重试。'],
+  'reveal-recent': [`正在${fileBrowser}中定位文件…`, `无法在${fileBrowser}中显示该文件。`],
   'remove-recent': ['正在更新最近文件…', '无法从最近文件移除。', '已从最近文件移除。'],
   'clear-recents': ['正在清除最近记录…', '无法清除最近记录。', '已清除最近记录。'],
   preferences: ['正在读取偏好设置…', '无法读取偏好设置。'],
@@ -55,15 +58,15 @@ const templates = [
     root: '中心主题', branches: []
   },
   {
-    id: 'project', name: '项目计划', description: '梳理目标与执行步骤', root: '项目计划',
+    id: 'project', name: '项目计划', description: '整理目标、分工与里程碑', root: '项目计划',
     branches: ['目标', '里程碑', '分工', '风险']
   },
   {
-    id: 'meeting', name: '会议纪要', description: '记录讨论和后续行动', root: '会议纪要',
+    id: 'meeting', name: '会议纪要', description: '记录讨论、决定与后续行动', root: '会议纪要',
     branches: ['议题', '讨论要点', '已定事项', '行动项']
   },
   {
-    id: 'study', name: '学习笔记', description: '整理概念、练习与复习', root: '学习笔记',
+    id: 'study', name: '学习笔记', description: '整理概念，安排练习和复习', root: '学习笔记',
     branches: ['学习目标', '核心概念', '练习', '复习']
   }
 ]
@@ -201,12 +204,12 @@ function makeRecentFile({ path, name, openedAt, modifiedAt, size, location }, in
 
   const label = document.createElement('span')
   label.className = 'recent-label'
-  const icon = document.createElement('span')
+  const icon = document.createElement('img')
   icon.className = 'file-mark'
-  icon.setAttribute('aria-hidden', 'true')
-  const glyph = document.createElement('span')
-  glyph.className = 'icon icon-file'
-  icon.append(glyph)
+  icon.alt = ''
+  icon.width = 38
+  icon.height = 42
+  icon.src = '../public/sizhi-smm-file.svg'
   const detail = document.createElement('span')
   detail.className = 'recent-detail'
   const filename = document.createElement('span')
@@ -261,7 +264,7 @@ function makeRecentFile({ path, name, openedAt, modifiedAt, size, location }, in
   } else metadata.textContent = '文件大小未知'
   menu.append(metadata)
   for (const [action, label] of [
-    ['reveal-recent', '在文件夹中显示'],
+    ['reveal-recent', `在${fileBrowser}中显示`],
     ['remove-recent', '从最近文件移除']
   ]) {
     const option = document.createElement('button')
@@ -472,7 +475,7 @@ preferenceTabList.addEventListener('keydown', event => {
   selectPreferenceTab(tab)
   tab.focus()
 })
-if (!/Mac/i.test(navigator.userAgentData?.platform ?? navigator.platform)) {
+if (!mac) {
   for (const key of preferencesBody.querySelectorAll('[data-alternate-shortcut]')) {
     key.textContent = key.dataset.alternateShortcut
   }
@@ -482,7 +485,7 @@ for (const button of preferencesForm.querySelectorAll('[data-reset-preferences]'
     if (pending) return
     if (button.dataset.resetPreferences === 'general') appearance.value = preferenceDefaults.appearance
     else autoSave.checked = preferenceDefaults.autoSave
-    setStatus(preferencesStatus, '已恢复默认值，保存后生效。')
+    setStatus(preferencesStatus, '已恢复默认设置，点击「保存设置」后生效。')
   })
 }
 preferencesForm.addEventListener('input', () => {
@@ -527,5 +530,5 @@ if (api) {
   recentState = 'unavailable'
   setPending(true)
   renderRecents()
-  setStatus(workbenchStatus, '工作台暂不可用。', true)
+  setStatus(workbenchStatus, '首页暂时不可用，请重新打开思枝。', true)
 }

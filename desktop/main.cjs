@@ -5,16 +5,22 @@ const { basename, dirname, extname, isAbsolute, join, relative, resolve } = requ
 const { fileURLToPath, pathToFileURL } = require('node:url')
 const { startService } = require('./service.cjs')
 const { createHistory } = require('./history.cjs')
-const { configurePreview, previewName } = require('./preview.cjs')
+const { productName, version, license, author } = require('../package.json')
+const { configureAppProfile, previousProductName } = require('./app-profile.cjs')
 
-const preview = configurePreview(app)
-const name = preview.enabled ? previewName : '本机思维导图'
-app.setName(name)
+configureAppProfile(app)
+app.setName(productName)
 const resources = app.isPackaged ? join(process.resourcesPath, 'local-mindmap') : join(__dirname, '..')
 const runtime = app.isPackaged ? join(process.resourcesPath, 'runtime', 'bin', 'node') : process.env.LOCAL_MINDMAP_NODE
 const workbenchFile = join(__dirname, 'workbench.html')
 const workbenchURL = pathToFileURL(workbenchFile).href
-const formats = new Map([['png', 'PNG'], ['pdf', 'PDF（图像版）'], ['smm', '可编辑思维导图（SMM）'], ['md', 'Markdown']])
+const aboutFile = join(__dirname, 'about.html')
+const aboutURL = pathToFileURL(aboutFile).href
+const appIcon = join(__dirname, '..', 'public', 'sizhi-icon.png')
+const setDocumentIcon = loadDocumentIcon()
+const formats = new Map([
+  ['png', 'PNG'], ['pdf', 'PDF（图像版）'], ['html', '交互式 HTML'], ['smm', '可编辑思维导图（SMM）'], ['md', 'Markdown']
+])
 const byWindow = new Map()
 const byDocument = new Map()
 const waitingFiles = []
@@ -33,6 +39,8 @@ let recents = []
 let preferences = { appearance: 'system', autoSave: false }
 let firstNodeTipSeen = false
 let workbench
+let aboutWindow
+let softwareLicenses
 let service
 let origin
 let opening = Promise.resolve()
@@ -47,7 +55,7 @@ function fail(code, message) {
 
 function messageOf(error) {
   const messages = {
-    DISK_CONFLICT: '磁盘上的文件已变化。当前画布还在，可以另存为新文件。',
+    DISK_CONFLICT: '原文件已发生变化。可以将当前导图另存为新文件。',
     ENOENT: '文件或文件夹已移动，或已被删除。',
     NOT_FOUND: '文件或文件夹已移动，或已被删除。',
     EACCES: '没有权限写入所选位置。请检查文件权限，或另存到其他位置。',
@@ -186,9 +194,10 @@ function dismissFirstNodeTip() {
 
 function createWindow(preload, geometry, allowedNavigation = () => false) {
   const window = new BrowserWindow({
+    title: productName,
+    ...(process.platform !== 'darwin' && { icon: appIcon }),
     ...geometry,
     show: false,
-    title: name,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171e' : '#f5f6fa',
     webPreferences: {
       preload: join(__dirname, preload),
@@ -223,16 +232,72 @@ function showWorkbench() {
   void window.loadFile(workbenchFile).catch(error => {
     if (!window.isDestroyed()) {
       window.destroy()
-      void showError(undefined, '无法打开工作台', error)
+      void showError(undefined, '无法打开首页', error)
     }
   })
+}
+
+function showAbout() {
+  if (quitting) return
+  if (aboutWindow && !aboutWindow.isDestroyed()) {
+    if (aboutWindow.isVisible()) focus(aboutWindow)
+    return
+  }
+  const title = `关于${productName}`
+  const window = createWindow('about-preload.cjs', {
+    title, width: 542, height: 474, minWidth: 442, minHeight: 398,
+    minimizable: false, maximizable: false, fullscreenable: false
+  })
+  aboutWindow = window
+  window.on('page-title-updated', event => event.preventDefault())
+  window.once('closed', () => { aboutWindow = undefined })
+  window.once('ready-to-show', () => { if (!quitting) focus(window) })
+  void window.loadFile(aboutFile).catch(error => {
+    if (!window.isDestroyed()) {
+      window.destroy()
+      void showError(undefined, '无法打开关于窗口', error)
+    }
+  })
+}
+
+async function getSoftwareLicenses() {
+  if (!softwareLicenses) {
+    softwareLicenses = importResources('lib/software-licenses.cjs').then(({ loadSoftwareLicenses }) =>
+      loadSoftwareLicenses({
+        projectRoot: resources,
+        electronRoot: app.isPackaged ? join(process.resourcesPath, 'third-party-licenses') :
+          join(resources, 'node_modules', 'electron', 'dist'),
+        electronVersion: process.versions.electron,
+        chromiumVersion: process.versions.chrome,
+        runtimeExecutable: runtime
+      })).catch(error => {
+      softwareLicenses = undefined
+      throw error
+    })
+  }
+  return softwareLicenses
+}
+
+function loadDocumentIcon() {
+  if (process.platform !== 'darwin') return
+  const modulePath = app.isPackaged ? join(process.resourcesPath, 'document-icon.node') :
+    join(resources, 'build', 'desktop-native', 'document-icon.node')
+  const iconPath = Buffer.from(app.isPackaged ? join(process.resourcesPath, 'sizhi-smm-file.icns') :
+    join(resources, 'design', 'sizhi-smm-file.icns'))
+  try {
+    const applyIcon = require(modulePath)
+    return window => applyIcon(window.getNativeWindowHandle(), iconPath)
+  } catch (error) {
+    console.error('无法加载标题栏文件图标。', error.message)
+  }
 }
 
 function updateDocument(record, details) {
   record.path = details.path
   record.name = details.name
-  record.window.setTitle(`${record.name} · ${name}`)
+  record.window.setTitle(`${record.name} · ${productName}`)
   record.window.setRepresentedFilename(record.path ?? '')
+  if (record.path) setDocumentIcon?.(record.window)
 }
 
 function updateEditorState(record, state) {
@@ -310,6 +375,11 @@ async function showDocument(details) {
   window.on('leave-html-full-screen', () => {
     void editorCommand(record, 'leave-presentation').catch(() => {})
   })
+  if (setDocumentIcon) {
+    window.on('leave-full-screen', () => {
+      if (record.path) setDocumentIcon(window)
+    })
+  }
   window.webContents.on('render-process-gone', () => {
     record.crashed = true
     rejectPending(record, fail('EDITOR_UNAVAILABLE', '画布进程已停止，请关闭此窗口后重新打开文件。'))
@@ -317,7 +387,7 @@ async function showDocument(details) {
   })
   window.webContents.on('did-fail-load', (_event, code, _description, url, mainFrame) => {
     if (mainFrame && url === editorURL && code !== -3) {
-      void showError(window, '无法加载画布', new Error('请关闭此窗口，再从工作台打开文件。'))
+      void showError(window, '无法加载导图', new Error('请关闭这个窗口，再从首页重新打开导图。'))
     }
   })
   window.once('ready-to-show', () => { if (!quitting) focus(window) })
@@ -451,7 +521,7 @@ async function openAttachment(record, input) {
 
   const attachment = await localAttachment(path)
   const { response } = await nativeDialog('showMessageBox', record.window, {
-    type: 'question', message: attachment.info.isDirectory() ? '打开本机文件夹？' : '打开本机文件？',
+    type: 'question', message: attachment.info.isDirectory() ? '打开本地文件夹？' : '打开本地文件？',
     detail: `将打开以下位置。\n${attachment.path}`,
     buttons: ['打开', '取消'], defaultId: 1, cancelId: 1, noLink: true
   })
@@ -586,16 +656,21 @@ async function writeOutput(record, format, state, preview) {
       })
       await writeDocument(target.path, source, fingerprint, expected)
     } else {
-      const { base64 } = await editorCommand(record, 'export', { format, previewed, pdfLayout })
-      if (typeof base64 !== 'string' || base64.length > Math.ceil(maximumArtifactBytes / 3) * 4) {
-        throw fail('EXPORT_FAILED', '导出文件过大或未能生成。')
+      const { html, base64 } = await editorCommand(record, 'export', { format, previewed, pdfLayout })
+      if (format === 'html') {
+        if (typeof html !== 'string' || !html) throw fail('EXPORT_FAILED', '无法生成 HTML 文件。')
+        await writeArtifact(target.path, html, fingerprint, expected)
+      } else {
+        if (typeof base64 !== 'string' || base64.length > Math.ceil(maximumArtifactBytes / 3) * 4) {
+          throw fail('EXPORT_FAILED', '导出文件过大或未能生成。')
+        }
+        let bytes = Buffer.from(base64, 'base64')
+        if (pdfLayout === 'a4') {
+          const { createPaginatedPdf } = await importResources('lib/paginated-pdf.mjs')
+          bytes = await createPaginatedPdf(bytes)
+        }
+        await writeArtifact(target.path, bytes, fingerprint, expected)
       }
-      let bytes = Buffer.from(base64, 'base64')
-      if (pdfLayout === 'a4') {
-        const { createPaginatedPdf } = await importResources('lib/paginated-pdf.mjs')
-        bytes = await createPaginatedPdf(bytes)
-      }
-      await writeArtifact(target.path, bytes, fingerprint, expected)
     }
     record.outputs.add(target.path)
     return { ok: true, path: target.path, name: basename(target.path) }
@@ -717,8 +792,8 @@ async function confirmClose(record) {
   if (state.busy) throw fail('EDITOR_BUSY', '请先完成当前输入或拖动，再关闭窗口。')
   if (!state.dirty) return true
   const { response } = await nativeDialog('showMessageBox', record.window, {
-    type: 'question', message: `保存“${record.name}”的修改？`,
-    detail: '关闭窗口会丢弃未保存的修改。',
+    type: 'question', message: `保存「${record.name}」的修改？`,
+    detail: '选择「不保存」会丢弃本次修改。',
     buttons: [state.connected ? '保存' : '保存副本…', '不保存', '取消'],
     defaultId: 0, cancelId: 2, noLink: true
   })
@@ -800,21 +875,26 @@ function shellQuote(value) {
 }
 
 async function connectCodex(window) {
-  const installedResources = app.isPackaged ? process.resourcesPath : `/Applications/${name}.app/Contents/Resources`
-  const command = join(installedResources, 'runtime', 'bin', 'node')
-  const entry = join(installedResources, 'local-mindmap', 'mcp.mjs')
-  await Promise.all([access(command), access(entry)]).catch(() => {
-    throw fail('APP_NOT_INSTALLED', '请先将桌面应用安装到「应用程序」。')
-  })
-  const server = preview.enabled ? 'local_mindmap_preview' : 'local_mindmap_desktop'
-  const cliEnvironment = preview.enabled ? ` --env ${shellQuote(`MINDMAP_STATE_DIR=${preview.stateDirectory}`)}` : ''
-  const tomlEnvironment = preview.enabled
-    ? `\n[mcp_servers.${server}.env]\nMINDMAP_STATE_DIR = ${JSON.stringify(preview.stateDirectory)}\n` : ''
+  const locations = app.isPackaged ? [process.resourcesPath] :
+    [productName, previousProductName].map(label => `/Applications/${label}.app/Contents/Resources`)
+  const installations = await Promise.all(locations.map(async path => {
+    const command = join(path, 'runtime', 'bin', 'node')
+    const entry = join(path, 'local-mindmap', 'mcp.mjs')
+    return Promise.all([access(command), access(entry)]).then(() => ({ command, entry }), () => null)
+  }))
+  const installed = installations.find(Boolean)
+  if (!installed) throw fail('APP_NOT_INSTALLED', `请先将「${productName}」拖入「应用程序」，再连接 Codex。`)
+  const { command, entry } = installed
+  const server = 'local_mindmap_desktop'
+  const stateDirectory = process.env.MINDMAP_STATE_DIR && resolve(resources, process.env.MINDMAP_STATE_DIR)
+  const cliEnvironment = stateDirectory ? ` --env ${shellQuote(`MINDMAP_STATE_DIR=${stateDirectory}`)}` : ''
+  const tomlEnvironment = stateDirectory
+    ? `\n[mcp_servers.${server}.env]\nMINDMAP_STATE_DIR = ${JSON.stringify(stateDirectory)}\n` : ''
   const cli = `codex mcp add ${server}${cliEnvironment} -- ${shellQuote(command)} ${shellQuote(entry)} --desktop`
   const toml = `[mcp_servers.${server}]\ncommand = ${JSON.stringify(command)}\nargs = [${JSON.stringify(entry)}, "--desktop"]\n${tomlEnvironment}`
   const { response } = await nativeDialog('showMessageBox', window, {
     type: 'info', message: '连接 Codex',
-    detail: `服务器名称为 ${server}。已有 Codex CLI 时，可以复制命令到终端运行。也可以复制 TOML 配置到 Codex 的 MCP 设置。添加后在新的 Codex 聊天中使用此连接。`,
+    detail: `连上之后，可以和 Codex 一起修改已打开的导图。请复制注册命令到终端运行，或将 TOML 配置加入 MCP 设置。修改会先出现在画布上，确认后再保存。\n\n服务器名称：${server}`,
     buttons: ['复制注册命令', '复制 TOML 配置', '取消'], defaultId: 0, cancelId: 2, noLink: true
   })
   if (response === 0) clipboard.writeText(cli)
@@ -841,6 +921,54 @@ function allowsFullscreen(contents, permission, details) {
 }
 
 function installIPC() {
+  ipcMain.handle('mindmap:about', async (event, action, reference) => {
+    if (quitting || !ownsFrame(event, aboutWindow) || event.senderFrame.url !== aboutURL) return canceled
+    try {
+      if (action === 'info') {
+        const { loadProjectLicense } = await importResources('lib/software-licenses.cjs')
+        const [project, buildDate] = await Promise.all([
+          loadProjectLicense(resources).catch(() => null),
+          app.isPackaged ? readFile(join(resources, 'build-date'), 'utf8').catch(() => '') : ''
+        ])
+        return { ok: true, name: productName, version, license, copyright: project?.copyright || author, buildDate: buildDate.trim() }
+      }
+      if (action === 'project-license') {
+        const { loadProjectLicense } = await importResources('lib/software-licenses.cjs')
+        const project = await loadProjectLicense(resources)
+        return { ok: true, text: project.text }
+      }
+      if (action === 'close') {
+        aboutWindow.close()
+        return { ok: true }
+      }
+      if (action === 'list') {
+        const { groups } = await getSoftwareLicenses()
+        return {
+          ok: true,
+          groups: groups.map(group => ({
+            name: group.name,
+            items: group.items.map(({ name, version, license, files, note }) => ({
+              name, version, license, note, files: files.map(file => file.name)
+            }))
+          }))
+        }
+      }
+      if (action === 'read' && Array.isArray(reference) && reference.length === 3 &&
+          reference.every(index => Number.isSafeInteger(index) && index >= 0)) {
+        const [groupIndex, itemIndex, fileIndex] = reference
+        const { groups } = await getSoftwareLicenses()
+        const file = groups[groupIndex]?.items[itemIndex]?.files[fileIndex]
+        if (file) {
+          const { readSoftwareLicense } = await importResources('lib/software-licenses.cjs')
+          return { ok: true, text: await readSoftwareLicense(resources, file) }
+        }
+      }
+      return failed(fail('NOT_FOUND', '找不到此许可证。'))
+    } catch (error) {
+      console.error('无法读取关于窗口的内容。', error.message)
+      return failed(fail('ABOUT_UNAVAILABLE', '无法读取许可证，请重试。'))
+    }
+  })
   ipcMain.handle('mindmap:workbench-action', async (event, { action, args } = {}) => {
     const window = workbench
     if (quitting || !ownsFrame(event, window) || event.senderFrame.url !== workbenchURL) return canceled
@@ -850,6 +978,10 @@ function installIPC() {
         return await describeRecents()
       }
       if (action === 'preferences') return { ok: true, preferences }
+      if (action === 'about') {
+        showAbout()
+        return { ok: true }
+      }
       if (action === 'set-preferences') return await setPreferences(args)
       if (action === 'new') return await enqueueOpen(window, [{ action: 'new', args: { template: args?.template } }])
       if (action === 'open') return await selectOpen(window)
@@ -890,6 +1022,10 @@ function installIPC() {
       }
       if (quitting || record.closeTask) return canceled
       if (action === 'workbench') return showWorkbench()
+      if (action === 'about') {
+        showAbout()
+        return { ok: true }
+      }
       if (action === 'close') return closeEditor(record)
       if (action === 'choose-attachment' || action === 'open-attachment') {
         if (!record.state?.ready || record.task) return canceled
@@ -958,16 +1094,16 @@ function installMenu() {
   const exports = [...formats].filter(([format]) => format !== 'md').map(([format, label]) => exportItem(format, label))
   exports.push({ type: 'separator' }, { label: '更多格式', submenu: [exportItem('md', 'Markdown 大纲')] })
   const menu = Menu.buildFromTemplate([
-    { label: name, submenu: [
-      { label: `关于${name}`, role: 'about' }, { type: 'separator' },
-      { label: `隐藏${name}`, role: 'hide' }, { label: '隐藏其他', role: 'hideOthers' },
-      { label: '全部显示', role: 'unhide' }, { type: 'separator' }, { label: `退出${name}`, role: 'quit' }
+    { label: productName, submenu: [
+      { id: 'about-sizhi', label: `关于${productName}`, click: showAbout }, { type: 'separator' },
+      { label: `隐藏${productName}`, role: 'hide' }, { label: '隐藏其他', role: 'hideOthers' },
+      { label: '全部显示', role: 'unhide' }, { type: 'separator' }, { label: `退出${productName}`, role: 'quit' }
     ] },
     { label: '文件', submenu: [
-      { label: '新建', accelerator: 'Command+N', click: (_item, window) => {
+      { label: '新建导图', accelerator: 'Command+N', click: (_item, window) => {
         void enqueueOpen(window, [{ action: 'new' }], true)
       } },
-      { label: '打开…', accelerator: 'Command+O', click: (_item, window) => {
+      { label: '打开导图…', accelerator: 'Command+O', click: (_item, window) => {
         void selectOpen(window, true).catch(error => showError(window, '无法打开导图', error))
       } },
       { label: '导入 Markdown…', click: (_item, window) => {
@@ -975,7 +1111,7 @@ function installMenu() {
           enqueueOpen(window, [{ action: 'import', args: { path } }], true))
           .catch(error => showError(window, '无法导入 Markdown', error))
       } },
-      { label: '工作台', accelerator: 'Command+Shift+O', click: showWorkbench },
+      { label: '首页', accelerator: 'Command+Shift+O', click: showWorkbench },
       { type: 'separator' },
       { id: 'save', label: '保存', accelerator: 'Command+S', click: action('save') },
       { id: 'save-as', label: '另存为…', accelerator: 'Command+Shift+S', click: action('save-as') },
@@ -990,7 +1126,7 @@ function installMenu() {
       { type: 'separator' },
       { label: '剪切', role: 'cut' }, { label: '复制', role: 'copy' }, { label: '粘贴', role: 'paste' },
       { label: '全选', role: 'selectAll' }, { type: 'separator' },
-      { id: 'find', label: '搜索节点…', accelerator: 'Command+F', click: edit('focus-search') }
+      { id: 'find', label: '查找节点…', accelerator: 'Command+F', click: edit('focus-search') }
     ] },
     { label: '窗口', role: 'window', submenu: [
       { label: '最小化', role: 'minimize' }, { label: '缩放窗口', role: 'zoom' },
@@ -998,7 +1134,7 @@ function installMenu() {
     ] },
     { label: '帮助', role: 'help', submenu: [
       { label: '连接 Codex…', click: (_item, window) => {
-        void connectCodex(window).catch(error => showError(window, '无法连接 Codex', error))
+        void connectCodex(window).catch(error => showError(window, '无法准备 Codex 配置', error))
       } }
     ] }
   ])
@@ -1010,7 +1146,7 @@ async function start() {
   if (!runtime) throw new Error('请运行 npm run desktop 启动开发版。')
   await Promise.all([loadRecents(), loadPreferences()])
   if (quitting) return
-  app.setAboutPanelOptions({ applicationName: name, applicationVersion: app.getVersion() })
+  if (!app.isPackaged) app.dock?.setIcon(appIcon)
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
     callback(allowsFullscreen(contents, permission, details))
   })
@@ -1062,7 +1198,7 @@ else {
     const detail = error.code === 'SERVICE_IN_USE'
       ? new Error('已有思维导图服务在运行。请在旧会话保存并关闭导图，退出旧服务，再重新打开桌面应用。')
       : error
-    await showError(undefined, '无法启动本机思维导图', detail)
+    await showError(undefined, `无法启动${productName}`, detail)
     await service?.stop().catch(() => {})
     finalQuit = true
     app.quit()

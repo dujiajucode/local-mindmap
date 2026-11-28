@@ -1,4 +1,4 @@
-import { safeImage, safeLink } from './document-data.js'
+import { bitmapType, safeImage, safeLink } from './document-data.js'
 
 const maximumFileBytes = 6 * 1024 * 1024
 const maximumImageSide = 8192
@@ -15,24 +15,8 @@ const imageTypeAliases = new Map([
   ['image/x-bmp', 'image/bmp'], ['image/x-ms-bmp', 'image/bmp'], ['image/avif-sequence', 'image/avif']
 ])
 
-function bitmapType(bytes) {
-  const header = String.fromCharCode(...bytes)
-  if (header.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png'
-  if (header.startsWith('\xff\xd8\xff')) return 'image/jpeg'
-  if (/^GIF8[79]a/.test(header)) return 'image/gif'
-  if (header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP') return 'image/webp'
-  if (header.startsWith('BM')) return 'image/bmp'
-  if (bytes.length < 16 || header.slice(4, 8) !== 'ftyp') return ''
-  const boxLength = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0)
-  const brands = header.slice(8, 12) + header.slice(16, Math.min(boxLength, bytes.length))
-  for (let offset = 0; offset + 4 <= brands.length; offset += 4) {
-    if (['avif', 'avis'].includes(brands.slice(offset, offset + 4))) return 'image/avif'
-  }
-  return ''
-}
-
 export async function readBitmap(file) {
-  if (file.size > maximumFileBytes) throw new Error('图片超过大小上限，请压缩后重试。')
+  if (file.size > maximumFileBytes) throw new Error('单张图片限 6 MiB，请压缩后重试。')
   const bytes = new Uint8Array(await file.slice(0, 128).arrayBuffer())
   const type = bitmapType(bytes)
   const declaredType = imageTypeAliases.get(file.type) ?? file.type
@@ -59,7 +43,7 @@ export async function readBitmap(file) {
     }
     await image.decode()
   } catch (error) {
-    throw new Error(error?.message || '无法读取图片，请选择完好的位图文件。')
+    throw new Error(error?.message || '无法读取图片，请尝试选择另一张。')
   } finally {
     URL.revokeObjectURL(objectURL)
   }
@@ -194,7 +178,7 @@ export function createEditorInsert({ dialog, button, edit, getNode, isEditable, 
       target() {
         const target = modal.open && isEditable() && getNode(uid)
         if (target && !target.isGeneralization) return target
-        status.textContent = '当前节点无法编辑，请关闭后重新选择节点。'
+        status.textContent = '当前节点无法编辑。请关闭此对话框，再选择节点。'
         return null
       },
       apply(command, ...args) {
@@ -219,7 +203,7 @@ export function createEditorInsert({ dialog, button, edit, getNode, isEditable, 
   preview.alt = ''
   const removeImage = button('移除图片')
   removeImage.classList.add('editor-danger')
-  const imageHint = hint('支持 PNG、JPEG、GIF、WebP、BMP 和 AVIF，单张约 6 MiB。')
+  const imageHint = hint('支持 PNG、JPEG、GIF、WebP、BMP 和 AVIF，单张限 6 MiB。')
   const fileField = field('选择本地图片', file)
   picture.form.prepend(fileField, imageHint, field('图片说明', imageTitle))
   let readingImage = 0
@@ -328,7 +312,7 @@ export function createEditorInsert({ dialog, button, edit, getNode, isEditable, 
   const attachment = editorForm('attachment', '节点附件', '保存附件')
   attachment.form.classList.add('editor-attachment-form')
   const attachmentType = document.createElement('select')
-  attachmentType.replaceChildren(new Option('网页链接', 'url'), new Option('本机文件或文件夹', 'local'))
+  attachmentType.replaceChildren(new Option('网页链接', 'url'), new Option('本地文件或文件夹', 'local'))
   const attachmentAddress = textInput('https://example.com', 4096)
   attachmentAddress.type = 'url'
   attachmentAddress.autofocus = true
@@ -352,7 +336,7 @@ export function createEditorInsert({ dialog, button, edit, getNode, isEditable, 
   const removeAttachment = button('移除附件')
   removeAttachment.classList.add('editor-danger')
   attachment.form.prepend(field('附件类型', attachmentType), attachmentWeb, attachmentLocal, field('附件名称', attachmentName),
-    hint('导图保存附件的地址或路径。点击画布中的回形针可打开附件。'))
+    hint('导图会记录附件的位置。点击节点上的回形针即可打开。'))
   let originalAttachment
   let selectedAttachment
   let suggestedAttachmentName = ''
@@ -445,7 +429,7 @@ export function createEditorInsert({ dialog, button, edit, getNode, isEditable, 
     const isLocal = attachmentType.value === 'local'
     const reference = isLocal ? localAttachmentPath() : safeLink(attachmentAddress.value.trim(), false)
     if (!reference) {
-      attachment.status.textContent = isLocal ? '请选择本机文件或文件夹。' : '请输入有效的 HTTPS 或 HTTP 附件地址。'
+      attachment.status.textContent = isLocal ? '请选择本地文件或文件夹。' : '请输入以 https:// 或 http:// 开头的有效地址。'
       if (isLocal) chooseFile.focus()
       else {
         attachmentAddress.setAttribute('aria-invalid', 'true')

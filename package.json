@@ -1,7 +1,9 @@
 {
   "name": "local-mindmap",
-  "productName": "本机思维导图",
+  "productName": "思枝",
   "version": "0.1.0",
+  "author": "@dujiajucode",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>关于思枝</title>
+    <link rel="stylesheet" href="./about.css">
+    <script defer src="./about.js"></script>
+  </head>
+  <body>
+    <main>
+      <section id="overview" aria-labelledby="product-name">
+        <img class="product-icon" src="../public/sizhi-icon.svg" width="92" height="92" alt="">
+        <div class="product-identity">
+          <h1 id="product-name"><img src="../public/sizhi-wordmark.svg" width="88" height="40" alt="思枝"></h1>
+          <p>和 <span class="slogan-highlight">AI</span> 一起，让<span class="slogan-highlight">思</span>想开<span class="slogan-highlight">枝</span>散叶</p>
+        </div>
+        <div class="product-meta">
+          <p id="app-version" hidden></p>
+          <p id="build-date" hidden></p>
+          <p id="copyright" hidden></p>
+        </div>
+        <div class="license-actions">
+          <button type="button" data-view="project-license">软件许可证</button>
+          <button type="button" data-view="third-party">第三方开源许可</button>
+        </div>
+      </section>
+      <header id="license-navigation" hidden>
+        <button type="button" id="back-button"><span aria-hidden="true">‹</span> 返回</button>
+      </header>
+      <section id="third-party" aria-labelledby="third-party-title" hidden>
+        <div class="catalog-header">
+          <h1 id="third-party-title">第三方开源许可</h1>
+          <p>思维导图编辑功能基于 SimpleMindMap 开源项目。</p>
+          <input id="license-search" type="search" placeholder="按组件名称或许可证搜索" aria-label="按组件名称或许可证搜索">
+        </div>
+        <p id="catalog-status" class="notice" role="status" hidden></p>
+        <button type="button" id="retry-catalog" hidden>重新读取</button>
+        <div id="license-groups" tabindex="0" aria-label="第三方软件列表"></div>
+      </section>
+      <section id="license-detail" aria-labelledby="detail-title" hidden>
+        <div class="detail-header">
+          <h1 id="detail-title"></h1>
+          <p id="detail-description" hidden></p>
+          <p id="detail-note" hidden></p>
+        </div>
+        <p id="detail-status" class="notice" role="status" hidden></p>
+        <button type="button" id="retry-detail" hidden>重新读取</button>
+        <pre id="license-text" tabindex="0" aria-label="许可证正文" hidden></pre>
+      </section>
+    </main>
+  </body>
+</html>

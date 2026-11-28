@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175" height="80" viewBox="120 4 175 80"
+  role="img" aria-labelledby="sizhi-wordmark-title" xml:lang="zh-CN">
+  <title id="sizhi-wordmark-title">思枝</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .wordmark { stroke: #F5F0FC }
+    }
+  </style>
+  <g class="wordmark" fill="none" stroke="#25213A" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(123 6)">
+      <path d="M16 4H55.5Q58.5 4 60.6 6.1L64.3 9.8Q66.5 12 66.5 15.1V31.6Q66.5 37.2 60.7 37.2H20.2Q17.6 37.2 15.7 35.2L11 30.5Q9 28.5 9 25.7V11Q9 4 16 4Z"/>
+      <path d="M37.8 4.7V36.5M10 20.6H65.5" stroke-width="5.25"/>
+      <path d="M12 51.7Q8.4 60.6 4 66M25.5 49.7V61.8Q25.5 71.8 37.1 71.8H48.6Q57.2 71.8 58.3 63.2M41.4 49.4L48.2 55M65.6 51.8Q70.3 57 73 63.2"/>
+    </g>
+    <g transform="translate(212 6)">
+      <path d="M18 4V11M18 29V71.8M4.5 29H32M18 11C15.4 29 10.5 44 3.5 55.7"/>
+      <path d="M18 11C21.2 23.3 25.7 36.8 32.2 43.5" stroke-width="5.3"/>
+      <path d="M42.3 17.5H72.7M57.1 4V34.7M42 34.7H65.6C68.4 34.7 70 36 68.5 39.9C62.8 54.1 51.2 65 38 71.6M46 42.6C51.7 54 61.4 64.7 75 70.9"/>
+    </g>
+  </g>
+</svg>

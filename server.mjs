@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { link, mkdir, readFile, readdir, realpath, stat, unlink, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from 'ws'
@@ -14,6 +15,7 @@ import { editorChunk, hardenEditor } from './lib/editor-bundle.mjs'
 import { createTemplate, importMarkdown } from './lib/new-document.mjs'
 import { maximumDocumentBytes, prepareAttachmentRebase } from './public/document-data.js'
 
+const { productName } = createRequire(import.meta.url)('./package.json')
 const project = fileURLToPath(new URL('.', import.meta.url))
 const vendor = join(project, 'vendor')
 const protectedChunk = join(vendor, editorChunk)
@@ -297,14 +299,17 @@ function page(view) {
   const editor = view === 'document'
   const styles = editor ? assets.filter(asset => asset.endsWith('.css')).map(asset => `<link rel="stylesheet" href="${asset}">`).join('') : ''
   const scripts = editor ? assets.filter(asset => asset.endsWith('.js')).map(asset => `<script defer src="${asset}"></script>`).join('') : ''
+  const brand = `<h1 class="library-brand"><img src="/sizhi-icon.svg" width="44" height="44" alt=""><img src="/sizhi-wordmark.svg" width="88" height="40" alt="${productName}"></h1>`
   return `<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${desktop && editor ? '<meta name="local-mindmap-desktop" content="true">' : ''}
-<title>本机思维导图</title><link rel="icon" href="/dist/logo.ico">${styles}<link rel="stylesheet" href="/host.css">
-${view === 'connect' ? '<body class="library"><main><h1>本机思维导图</h1><p id="status" role="status">正在连接…</p><script type="module" src="/connect.js"></script></main>' :
+<title>${productName}</title>
+<link rel="icon" type="image/png" href="/sizhi-icon.png"><link rel="icon" type="image/svg+xml" href="/sizhi-icon.svg">
+${styles}<link rel="stylesheet" href="/host.css">
+${view === 'connect' ? `<body class="library"><main>${brand}<p id="status" role="status">正在连接…</p><script type="module" src="/connect.js"></script></main>` :
     editor ? `<body class="editor"><header class="document-bar">${desktop ? '' : '<a href="/">文件</a>'}<strong id="document-name">正在打开…</strong><span id="status" role="status"></span><button id="copy" hidden>下载副本</button><button id="save" disabled>保存</button></header><div id="app"></div>
 <script src="/editor-mode.js"></script>${scripts}<script defer type="module" src="/editor.js"></script>` :
-    '<body class="library"><main><h1>本机思维导图</h1><p id="directory"></p><ul id="files"></ul><p id="status" role="status"></p><script type="module" src="/library.js"></script></main>'}
+    `<body class="library"><main>${brand}<p id="directory"></p><ul id="files"></ul><p id="status" role="status"></p><script type="module" src="/library.js"></script></main>`}
 </body></html>`
 }
 
@@ -323,7 +328,7 @@ const http = createServer(async (request, response) => {
       response.setHeader('X-Mindmap-Owner', owner)
       const requestedOwner = request.headers['x-mindmap-owner']
       if (requestedOwner && requestedOwner !== owner) {
-        return send(response, { code: 'EDITOR_UNAVAILABLE', message: '本机思维导图服务类型不匹配。' }, 409)
+        return send(response, { code: 'EDITOR_UNAVAILABLE', message: '当前运行的思枝版本与连接配置不匹配。' }, 409)
       }
       return send(response, await agent(url.pathname.slice('/agent/'.length), await body(request)))
     }
@@ -336,7 +341,7 @@ const http = createServer(async (request, response) => {
     }
     if (desktop && ['/', '/api/open', '/api/files'].includes(url.pathname)) return send(response, { message: 'Not found' }, 404)
     if (['/api/open', '/api/files'].includes(url.pathname) && !browser.accepts(request.headers['x-mindmap-session'])) {
-      return send(response, { message: '请用启动器或 npm run web 打开本机思维导图。' }, 403)
+      return send(response, { message: '请从启动器打开思枝，或在终端运行 npm run web。' }, 403)
     }
     if (request.method === 'POST' && url.pathname === '/api/open') {
       if (request.headers.origin !== origin()) return send(response, { message: 'Invalid origin' }, 403)
@@ -611,7 +616,7 @@ async function start() {
   }
   if (stopping) return
   if (desktop) await sendIPC({ type: 'ready', origin: origin() })
-  else console.log(`本机思维导图已启动 ${origin()}`)
+  else console.log(`${productName}已启动 ${origin()}`)
 }
 
 async function finishShutdown(requestId) {

@@ -6,7 +6,7 @@
   --tint: light-dark(#f5f6fa, #262933);
   --line: light-dark(#e5e7ef, #333743);
   --text: light-dark(#24252d, #efeff4);
-  --muted: light-dark(#737787, #a7abba);
+  --muted: light-dark(#646879, #a7abba);
   --accent: light-dark(#5b5bd6, #aaaaff);
   --on-accent: light-dark(#fff, #191a30);
   --accent-hover: light-dark(#4949c4, #c1c1ff);
@@ -115,34 +115,16 @@ button[aria-disabled="true"] {
 
 .brand {
   gap: 10px;
-  font-size: 15px;
-  font-weight: 660;
-  letter-spacing: -.01em;
-  white-space: nowrap;
 }
 
-.brand-mark,
-.empty-mark,
-.file-mark {
-  display: grid;
+.brand-wordmark {
   flex: none;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--accent);
-  background: var(--accent-tint);
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border: 1px solid color-mix(in srgb, var(--accent) 10%, transparent);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 17%, var(--surface)), var(--accent-tint));
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.brand-mark .icon {
-  width: 18px;
-  height: 18px;
+  flex: none;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 main.shell {
@@ -169,11 +151,15 @@ h2 {
 .workspace-eyebrow {
   display: block;
   margin-block-end: 5px;
-  color: var(--accent);
+  color: var(--muted);
   font-size: 10px;
   font-weight: 750;
-  letter-spacing: .16em;
+  letter-spacing: .04em;
   line-height: 1.2;
+}
+
+.workspace-intro .slogan-highlight {
+  color: var(--accent);
 }
 
 .workspace-intro > p {
@@ -243,7 +229,6 @@ h2 {
 }
 
 .button.action-card {
-  position: relative;
   min-width: 0;
   min-height: 72px;
   justify-content: flex-start;
@@ -323,25 +308,6 @@ h2 {
 }
 
 .action-card.primary .action-copy small {
-  color: color-mix(in srgb, var(--on-accent) 72%, transparent);
-}
-
-.action-arrow {
-  position: absolute;
-  inset: 10px 10px auto auto;
-  color: var(--muted);
-  font-size: 13px;
-  opacity: 0;
-  transform: translateX(-3px);
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-
-.action-card:hover .action-arrow {
-  opacity: .75;
-  transform: translateX(0);
-}
-
-.action-card.primary .action-arrow {
   color: var(--on-accent);
 }
 
@@ -531,10 +497,8 @@ h2 {
 }
 
 .file-mark {
-  width: 38px;
-  height: 42px;
-  border: 1px solid color-mix(in srgb, var(--accent-line) 60%, transparent);
-  border-radius: 10px;
+  flex: none;
+  object-fit: contain;
 }
 
 .recent-detail {
@@ -1100,24 +1064,6 @@ h2 {
   position: absolute;
 }
 
-.icon-map {
-  background:
-    linear-gradient(currentColor, currentColor) 3px 7px / 6px 1px no-repeat,
-    linear-gradient(currentColor, currentColor) 8px 3px / 1px 9px no-repeat,
-    linear-gradient(currentColor, currentColor) 8px 3px / 5px 1px no-repeat,
-    linear-gradient(currentColor, currentColor) 8px 11px / 5px 1px no-repeat;
-}
-
-.icon-map::before {
-  inset: 5px auto auto 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 11px -4px currentColor, 11px 4px currentColor;
-  content: "";
-}
-
 .icon-plus {
   background:
     linear-gradient(currentColor, currentColor) center / 11px 1.5px no-repeat,
@@ -1206,22 +1152,6 @@ h2 {
   content: "";
 }
 
-.icon-file::before {
-  inset: 0 2px;
-  border: 1.4px solid currentColor;
-  border-radius: 2px;
-  content: "";
-}
-
-.icon-file::after {
-  inset: 5px auto auto 5px;
-  width: 6px;
-  height: 1.4px;
-  background: currentColor;
-  box-shadow: 0 3px currentColor, 0 6px currentColor;
-  content: "";
-}
-
 .icon-more::before {
   inset: 7px auto auto 2px;
   width: 2.5px;
@@ -1233,8 +1163,7 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button,
-  .action-arrow {
+  button {
     transition: none;
   }
 
@@ -1272,6 +1201,11 @@ h2 {
     width: calc(100% - 32px);
   }
 
+  .header-inner {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+
   main.shell {
     padding-block-start: 26px;
   }
@@ -1307,7 +1241,6 @@ h2 {
 @media (max-width: 360px) {
   .brand {
     gap: 6px;
-    font-size: 13px;
   }
 
   .header-actions .quiet-button {
@@ -1316,5 +1249,36 @@ h2 {
 
   .header-actions .icon-settings {
     display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .header-inner {
+    min-height: 52px;
+  }
+
+  main.shell {
+    padding-block: 16px 6px;
+  }
+
+  .workspace-intro > p,
+  .empty-illustration,
+  .workspace-footer {
+    display: none;
+  }
+
+  .quick-actions {
+    gap: 8px;
+    margin-block-start: 12px;
+  }
+
+  .button.action-card {
+    min-height: 52px;
+    padding-block: 6px;
+  }
+
+  .recent-empty {
+    min-height: 0;
+    padding-block: 16px;
   }
 }

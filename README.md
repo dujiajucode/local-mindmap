@@ -1,28 +1,42 @@
-# 本机思维导图
+# 思枝
 
-在 Mac 桌面窗口中编辑本机 `.smm` 文件，可选用同一台 Mac 上的 Codex 协作。应用包内含 SimpleMindMap 画布、Node.js 和 MCP。装好后可离线打开、编辑、保存和导出导图，无需另装 Node.js、npm 或浏览器。
+<img src="public/sizhi-icon.svg" width="80" height="80" alt="思枝应用图标">
 
-从 GitHub 克隆源码后，在项目目录运行 `npm ci` 和 `npm run setup` 准备依赖，再用 `npm run desktop` 启动开发版。开发环境和打包命令见[构建与验证](#构建与验证)。
+**和 AI 一起，让思想开枝散叶。**
 
-## 打开改版试用版
+思枝是一款面向 Mac 的开源思维导图应用。导图以 `.smm` 文件保存在所选位置，可以离线编辑。连接同一台 Mac 上的 Codex 后，可以和它一起修改画布，由你确认并保存。
 
-首次克隆后，按[构建与验证](#构建与验证)中的试用版命令生成应用包。
+思枝支持 Markdown 导入、历史版本，以及 PNG、PDF、交互式 HTML 和 Markdown 导出。项目目前处于本机验证阶段，可从源码运行或自行构建应用包。
 
-在 Apple Silicon Mac（macOS 13.5 或更新版本）上，进入本项目的 `build/desktop-redesign/本机思维导图 试用版-darwin-arm64/` 目录，双击「本机思维导图 试用版.app」。可从工作台新建导图，也可先将 `examples/项目计划.smm` 复制到可写目录，再用「打开导图」选择副本。试用版采用本机 ad-hoc 签名，可与已安装的本机版一同运行。
+## 从源码运行
 
-试用版使用独立的最近文件、偏好设置、历史版本和本机服务，首次打开时最近文件列表为空。在工作台点「连接 Codex」可复制 `local_mindmap_preview` 配置，命令会带上试用版服务目录。需要核对注册时可运行 `codex mcp get local_mindmap_preview`，并在下文示例中使用 `local_mindmap_preview`。试用版退出后，Codex 会提示打开应用。重新打开后即可重试。
+桌面入口需要 Apple Silicon Mac（macOS 13.5 或更新版本）、Xcode 命令行工具和含 Node-API 头文件的 arm64 Node.js。支持 Node.js 22.22.2 或更新的 22.x、24.15.0 或更新的 24.x，以及 26 或更新版本。首次准备依赖需要联网。
 
-现有 `.smm` 可继续打开。已含本机附件的导图请保留试用版保存的文件，用副本在旧「本机思维导图」试用。该旧版重存会清除本机附件路径。
+在终端运行以下命令。
 
-## 安装桌面版
+```sh
+git clone https://github.com/dujiajucode/local-mindmap.git
+cd local-mindmap
+npm ci
+npm run setup
+npm run desktop
+```
 
-1. 使用 Apple Silicon Mac 和 macOS 13.5 或更新版本。将 `本机思维导图.app` 拖进 Finder 的「应用程序」，然后双击打开。如需从源码生成应用，见下方「构建与验证」。
-2. 从工作台选择「新建导图」「打开导图」「从模板新建」或「导入 Markdown」。最近文件最多记录 20 份最近成功打开或保存的导图，显示文件位置和最近修改时间，可按文件名或路径搜索。每个文件的菜单提供文件大小、「在访达中显示」和「从最近文件移除」。可通过「管理最近文件 → 清除最近记录」清空列表。每份打开的导图使用自己的窗口，再次打开同一文件会切到已有窗口。
-3. 如需用 Finder 双击打开 `.smm`，选中一份 `.smm` 文件并按 `⌘I` 打开「显示简介」。在「打开方式」里选 `/Applications/本机思维导图.app`，再点「全部更改」。如果有同名的旧启动器，请从「应用程序」选择新 App。只需打开一次时，可用 Finder 的「打开方式」菜单。[Apple 的文件关联说明](https://support.apple.com/zh-sg/guide/mac-help/mh35597/27/mac/27)
+在首页新建导图，或先复制 [项目计划.smm](examples/项目计划.smm)，再用「打开导图」选择副本。
+
+## 打开与安装思枝
+
+在 Apple Silicon Mac（macOS 13.5 或更新版本）上，按[构建与验证](#构建与验证)生成 `build/desktop/思枝-darwin-arm64/思枝.app`。先退出正在运行的旧应用，再在访达中双击生成的 `思枝.app`，即可本机验收。
+
+1. 如需安装，将 `思枝.app` 拖进访达的「应用程序」，再双击打开。由「本机思维导图」升级时，思枝会继续使用原来的最近文件、偏好设置和历史版本。
+2. 从首页选择「新建导图」「打开导图」「从模板新建」或「导入 Markdown」。最近文件最多记录 20 份最近成功打开或保存的导图，显示文件位置和最近修改时间，可按文件名或路径搜索。每个文件的菜单提供文件大小、「在访达中显示」和「从最近文件移除」。可通过「管理最近文件 → 清除最近记录」清空列表。每份打开的导图使用自己的窗口，再次打开同一文件会切到已有窗口。
+3. 如需在访达中双击打开 `.smm`，选中一份 `.smm` 文件并按 `⌘I` 打开「显示简介」。在「打开方式」里选 `/Applications/思枝.app`，再点「全部更改」。只需打开一次时，可用访达的「打开方式」菜单。[Apple 的文件关联说明](https://support.apple.com/zh-sg/guide/mac-help/mh35597/27/mac/27)
+
+思枝可继续打开已有 `.smm`。含本机附件的导图如需在旧「本机思维导图」中打开，请先创建副本。该旧版重存会清除本机附件路径。
+
+应用菜单、首页和编辑器的「文件操作」都可打开「关于思枝」，查看版本、构建日期、版权和开源许可证。
 
 从浏览器版迁移时，先在原标签页保存或下载副本，再关闭标签页并退出旧的本机服务。如果桌面版仍提示旧服务在运行，可用 `lsof -nP -iTCP:43176 -sTCP:LISTEN` 查找进程。将 `PID` 替换为查到的进程号，先用 `ps -p PID -o command=` 确认该进程指向本项目的 `server.mjs`，再用 `kill -TERM PID` 退出并启动桌面版。若用过自定义端口，请替换 `43176`。
-
-如果「应用程序」内已有同名浏览器启动器，可以先将它移到其他文件夹，再把桌面版放入「应用程序」。原有导图可以直接打开。
 
 ## 编辑与保存
 
@@ -30,19 +44,21 @@
 - `⌘F` 打开大纲中的查找，结果会显示匹配节点所属的分支。点「替换」可修改匹配的标题，双击大纲行也可编辑标题。顶部「属性」面板包含「节点样式」「布局与主题」和「节点备注」。底部工具栏提供「适应画布」、小地图、只读、专注和全屏演示。更多按键见「文件操作 → 键盘快捷键」。
 - `⌘S` 保存，`⌘⇧S` 另存为。新导图首次保存时，保存面板默认采用中心节点标题作为文件名，你可以修改名称和位置。关闭有未保存修改的窗口时可选择保存、放弃修改或取消。原文件被其他程序改写时，可另存为新文件。若本机服务断开，可使用「文件 → 保存副本」保留当前画布。
 - `.smm` 支持裸节点树和完整 JSON。裸树编辑节点后按裸树保存。改变布局或主题后可确认转换为完整格式，转换前会保留历史版本。
-- 工作台的「导入 Markdown」将 `.md` 或 `.markdown` 转成一份未命名导图，保留原文件。按 `⌘S` 即可保存为 `.smm`。已保存的导图可通过「文件操作 → 导入并替换」载入 `.smm` 或 Markdown。确认后，应用先备份当前画布，再将选定文件载入当前窗口。点「保存」才会写入当前文件。
+- 首页的「导入 Markdown」将 `.md` 或 `.markdown` 转成一份未命名导图，保留原文件。按 `⌘S` 即可保存为 `.smm`。已保存的导图可通过「文件操作 → 导入并替换」载入 `.smm` 或 Markdown。确认后，应用先备份当前画布，再将选定文件载入当前窗口。点「保存」才会写入当前文件。
 - 在已保存导图的「文件操作 → 历史版本」中，点「创建版本」保存当前画布。导入替换和旧格式转换也会生成备份。「打开副本」在新窗口展示完整版本。「恢复…」会先备份当前画布及未保存的修改，再把选中的版本载入当前窗口。检查后手动保存即可写回文件。历史按文件的保存路径索引。在访达改名或移动导图后，将文件放回原路径再打开，即可查看原有记录。
-- 工作台的「偏好设置 → 通用」可将界面外观切换为浅色、深色或跟随系统。「文件与备份」中的自动保存默认关闭，开启后，已有保存路径的完整 `.smm` 会在停止编辑片刻后保存。导入替换、恢复版本和待审核的 Codex 修改需手动保存。「通用」和「文件与备份」可各自恢复默认，点击「保存设置」时生效。「编辑」提供常用快捷键，「集成」可打开 Codex 连接配置。
+- 首页的「偏好设置 → 通用」可将界面外观切换为浅色、深色或跟随系统。「文件与备份」中的自动保存默认关闭，开启后，已有保存路径的完整 `.smm` 会在停止编辑片刻后保存。导入替换、恢复版本和 Codex 待确认的修改需手动保存。「通用」和「文件与备份」可各自恢复默认，点击「保存设置」时生效。「编辑」提供常用快捷键，「集成」可打开 Codex 连接配置。
 
 ### 备注、图片与附件
 
 - 选中节点后，在「属性 → 节点备注」中输入 Markdown。通过「插入 → 备注表格…」可在备注开头插入表格，或重新编辑开头已有的简单表格。表格支持一行表头、最多 6 行数据和 5 列。点「应用表格」写入节点备注，其余备注正文会保留。保存导图后，备注随 `.smm` 文件保存。
-- 「插入」还可添加超链接、嵌入本机图片，或在富文本导图的节点中插入公式。可从工作台选择「从模板新建 → 含公式的空白导图」。嵌入的图片随 `.smm` 文件保存。
+- 「插入」还可添加超链接、嵌入本机图片，或在富文本导图的节点中插入公式。可从首页选择「从模板新建 → 含公式的空白导图」。嵌入的图片随 `.smm` 文件保存。
 - 「插入 → 节点附件…」可添加 HTTP(S) 网页链接，或通过系统面板选择本机文件或文件夹。本机附件以路径引用独立的文件或文件夹。对已保存的导图，可在选取本机附件后勾选「使用相对于导图的路径」，以 `.smm` 所在目录为起点记录附件的位置。应用另存到其他目录时会将相对引用转换成绝对路径，仍指向原附件。通过访达手动移动导图和附件时，需要保持原有相对目录结构。点击节点上的回形针时，系统会显示本机附件的实际打开路径，确认后再打开。
 
 ## 导出
 
 从标题栏选择「导出」。PNG 和 PDF 预览反映当前展开的分支。PDF 有「整图一页」和「A4 横向分页」两种版式。选择 A4 分页时，最多可导出 24 页，源图上限为 2400 万像素。PDF 以页面图像输出，节点文字和链接都会栅格化。
+
+选择「交互式 HTML」可保存单个网页文件。用浏览器离线打开后，点击分支标题即可展开或折叠。文件包含全部分支，并保留导出时的折叠状态。网页以层级树展示节点标题和备注文本，保留嵌入位图和网页链接。远程图片与本机附件路径不会写入网页。
 
 选择「导图文件」可另存可编辑的 `.smm` 副本。「更多格式」中的 Markdown 预览显示大纲开头，导出会按节点标题和层级写入完整大纲。预览确认后可通过系统面板选文件名和位置。写入成功后点击「在访达中显示」即可找到成品。
 
@@ -52,49 +68,33 @@
 
 ## 连接 Codex
 
-1. 从桌面工作台点击「连接 Codex」。选择「复制注册命令」并在本机终端执行，或选择「复制 TOML 配置」并将其加入本机 Codex 的 `~/.codex/config.toml`。要限于某个可信项目，可加入该项目的 `.codex/config.toml`。也可在 Codex 的「设置 → MCP 服务器」中添加同样的 STDIO 命令和参数，保存后按提示重启。[Codex 的 MCP 配置说明](https://learn.chatgpt.com/docs/extend/mcp?surface=desktop)
+以下步骤使用[构建好的思枝应用包](#构建与验证)。打开 `思枝.app` 后，首页可以生成当前应用对应的连接配置。
+
+1. 从桌面首页点击「连接 Codex」。选择「复制注册命令」并在本机终端执行，或选择「复制 TOML 配置」并将其加入本机 Codex 的 `~/.codex/config.toml`。要限于某个可信项目，可加入该项目的 `.codex/config.toml`。也可在 Codex 的「设置 → MCP 服务器」中添加同样的 STDIO 命令和参数，保存后按提示重启。[Codex 的 MCP 配置说明](https://learn.chatgpt.com/docs/extend/mcp?surface=desktop)
 2. 启动桌面版，打开想编辑的导图，在同一台 Mac 上新开本机 Codex 聊天。终端中可用 `codex mcp get local_mindmap_desktop` 检查注册。此条目使用应用包内的 Node.js 和 MCP 脚本。移动应用后请用新位置重新生成配置。
 3. 可用 `examples/项目计划.smm` 练习。应用包里的样例位于 `Contents/Resources/local-mindmap/examples/`，先将样例复制到工作目录，再打开副本并在 Codex 中输入下面这一段。
 
    > 用 `local_mindmap_desktop` 找到已打开的《项目计划.smm》。确认目标路径是「项目计划 → 里程碑 → 发布准备」，用 `add_child` 添加「检查安装包」。我会在画布上检查并保存。
 
-`list_open_documents` 只列出当前桌面会话里已打开的导图。`read_document` 和 `find_nodes` 返回节点 ID、分支路径和修订号，`add_child` 添加一个子节点，`apply_node_operations` 可批量添加、改名、移动和删除。一批操作可一次撤销。标题栏显示「有待审核的修改」时，请在画布上检查结果，再用 `⌘S` 写入文件。若节点正在编辑或修订号已变化，先完成当前操作，再让 Codex 重新读取。
+`list_open_documents` 只列出当前桌面会话里已打开的导图。`read_document` 和 `find_nodes` 返回节点 ID、分支路径和修订号，`add_child` 添加一个子节点，`apply_node_operations` 可批量添加、改名、移动和删除。一批操作可一次撤销。标题栏显示「Codex 的修改待确认」时，请在画布上检查结果，再用 `⌘S` 写入文件。若节点正在编辑或修订号已变化，先完成当前操作，再让 Codex 重新读取。
 
 ## 构建与验证
 
-从源码构建需要 arm64 Node.js 22.22.2、24.15.0 或对应大版本内更新的版本，也支持 26 及以上版本。首次准备依赖和构建需要联网。
+完成[从源码运行](#从源码运行)中的依赖安装和画布资源准备后，在项目目录运行测试并打包。打包需要联网。
 
 ```sh
-npm ci
-npm run setup
 npm test
 npm run package:mac
 ```
 
-`npm run desktop` 可从源码启动开发版。打包使用 Electron 45.5.0 和 Electron Forge 8.0.1，并校验随包 Node.js 24.22.3 归档的 SHA-256。输出位于 `build/desktop/本机思维导图-darwin-arm64/本机思维导图.app`，采用 ad-hoc 签名，面向本机自用。若要在 Mac App Store 外分发，需另行准备 Developer ID 签名和 Apple 公证。[Apple 的分发说明](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)
+打包使用 Electron 45.5.0 和 Electron Forge 8.0.1，并校验随包 Node.js 24.22.3 归档的 SHA-256。应用包内含 SimpleMindMap 画布、Node.js 和 MCP。输出位于 `build/desktop/思枝-darwin-arm64/思枝.app`，采用 ad-hoc 签名，供本机验收。若要在 Mac App Store 外分发，需另行准备 Developer ID 签名和 Apple 公证。[Apple 的分发说明](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)
 
 ```sh
 codesign --verify --deep --strict --verbose=2 \
-  "build/desktop/本机思维导图-darwin-arm64/本机思维导图.app"
+  "build/desktop/思枝-darwin-arm64/思枝.app"
 ```
 
-设置 `LOCAL_MINDMAP_PREVIEW=1` 再运行 `npm run package:mac` 可构建独立的试用版，默认输出到 `build/desktop-redesign/`。
-
-### 改版试用版验收
-
-- 在本机 Apple Silicon 上，试用包通过严格签名校验。已验收访达启动、与现装版并行、中文路径打开、以中心主题为文件名首次保存并重开，以及 PNG、图像版 A4 PDF 和 SMM 副本导出。包内 Node.js 启动了独立服务，随包 MCP 完成 STDIO 初始化和读图。
-- `npm test` 15 项全部通过。隔离开发版另行验证了 macOS 拼音输入、导入替换和历史恢复时的纯文本与富文本切换，以及首用提示在多窗口和重启后的同步。
-- 本机试用包旁的 `build/desktop-redesign/验收/` 包含打包版截图和验收日志。
-
-### 原桌面版验收记录
-
-- `npm test` 共 12 项通过。构建产物和 `/Applications/本机思维导图.app` 均通过严格签名校验。通过 macOS LaunchServices 实测含中文及空格的 `.smm` 冷启动、运行中打开第二份、重复打开同一实际路径时聚焦已有窗口，以及退出后清理服务和连接文件。旧浏览器服务占用端口时，桌面版提示先保存并退出旧会话。
-- 在安装版画布实测添加同级和子节点、大纲改名、删除、鼠标拖动更改分支、撤销和重做、搜索定位折叠分支、缩放和适应画布。验证了 `Tab`、`Enter`、`⌘Z`、`⌘⇧Z` 和 `⌘F`。
-- 原生面板实测打开、新图首次保存、取消、Markdown／PNG／图像版 PDF 导出，以及用系统拼音输入后保存备注。隔离测试覆盖裸树和完整格式往返、裸树转换、另存后切换路径、外部修改和覆盖冲突、写入失败、多窗口取消退出与断线保存副本。
-- 将构建安装到「应用程序」后，在项目目录之外用 `PATH=/usr/bin:/bin` 启动，确认服务由包内 Node.js 运行。Chromium 的外网请求被隔离代理拦截时，仍可本地编辑、保存并导出三种格式。随包 MCP 在禁止联网的独立进程中完成 STDIO 初始化并列出 5 个工具。全新 Mac 的物理断网验收仍需在独立环境进行。
-- 通过项目外的真实 Codex CLI 聊天向两份同名导图中的指定导图提交批量修改，验证一次撤销、保存前磁盘文件内容一致，以及应用退出后提示启动桌面版。也核对了工作台生成的 CLI 注册命令和 TOML 配置。联测使用临时配置和样例文件，正式连接由用户确认注册。
-
-`npm run setup` 下载固定提交 `5ee941d` 并校验 SHA-256，也可通过 `npm run setup -- "<归档路径.tar.gz>"` 使用同一归档。SimpleMindMap 使用 MIT 许可，许可证在 `vendor/LICENSE`，应用包内也随附 Electron、Chromium 与 Node.js 许可证。[SimpleMindMap 源码](https://github.com/wanglin2/mind-map/tree/5ee941de4aa135057383af47f08b4e1b7e172c26)
+`npm run setup` 下载固定提交 `5ee941d` 并校验 SHA-256，也可通过 `npm run setup -- "<归档路径.tar.gz>"` 使用同一归档。[SimpleMindMap 源码](https://github.com/wanglin2/mind-map/tree/5ee941de4aa135057383af47f08b4e1b7e172c26)
 
 画布集成可参考 SimpleMindMap 文档中的节点树结构、布局与视图选项，以及异步渲染事件 `node_tree_render_end`。[基本使用](https://wanglin2.github.io/mind-map-docs/course/course1.html) · [构造选项](https://wanglin2.github.io/mind-map-docs/api/constructor/constructor-options.html)
 
@@ -102,6 +102,12 @@ codesign --verify --deep --strict --verbose=2 \
 
 在源码目录完成 `npm ci` 和 `npm run setup` 后，可运行 `npm run web` 打开示例目录，或运行 `npm run web -- --root "<导图目录>"` 打开自己的目录。`npm run open -- "<文件路径.smm>"` 会在浏览器打开指定文件。一次性链接会在当前标签页建立授权，刷新可继续编辑。另开独立标签页时，请通过原命令打开。
 
-Windows 的浏览器启动器通过 `powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1` 生成。可在资源管理器的「打开方式」里选择 `Local Mind Map`。macOS 旧浏览器启动器由 `npm run install:mac` 生成。
+Windows 的浏览器启动器通过 `powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1` 生成。可在资源管理器的「打开方式」里选择「思枝」。macOS 的 `npm run install:mac` 会生成 `build/思枝 浏览器启动器.app`。
 
 浏览器模式沿用项目的 [`local_mindmap` 配置](.codex/config.toml)。如需从其他本机工作区使用浏览器入口，可运行 `codex mcp add local_mindmap -- node "<项目绝对路径>/mcp.mjs"`。同一用户的默认连接位置一次由一个思维导图服务使用。切换前请先在当前应用保存并退出服务。
+
+## 开源许可
+
+思枝项目使用 [MIT 许可证](LICENSE)，由 [@dujiajucode](https://github.com/dujiajucode) 维护。复制或再分发时须保留版权声明和许可证正文。
+
+思维导图编辑功能基于 SimpleMindMap。第三方组件适用各自的许可证。在桌面应用的「关于思枝 → 第三方开源许可」可离线查询 Electron、Chromium、Node.js、SimpleMindMap 及用到的 npm 运行依赖。SimpleMindMap 的 MIT 许可证位于 `vendor/LICENSE`，预构建编辑器的上游依赖声明位于 `licenses/`。

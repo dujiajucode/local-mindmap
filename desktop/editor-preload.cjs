@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 const actions = new Set([
   'save', 'save-as', 'save-copy', 'export', 'reveal-output', 'close', 'workbench', 'open-link',
   'choose-attachment', 'open-attachment', 'import-replace', 'history-list', 'history-create', 'history-open',
-  'history-restore', 'first-node-tip', 'dismiss-first-node-tip'
+  'history-restore', 'first-node-tip', 'dismiss-first-node-tip', 'about'
 ])
 
 contextBridge.exposeInMainWorld('mindmapDesktop', {

@@ -5,7 +5,6 @@ import { planPdfPages } from './pdf-layout.js'
 
 const icons = {
   back: 'm9 6-6 6 6 6M3 12h18',
-  document: 'M13 3H6v18h12V8l-5-5Zm0 0v5h5M9 12h6m-6 4h6',
   save: 'M5 3h12l3 3v15H4V3h1Zm3 0v6h8V3M8 21v-8h8v8',
   export: 'M12 15V3m-4 4 4-4 4 4M5 13v7h14v-7',
   more: 'M4 12h1m6 0h1m6 0h1',
@@ -83,9 +82,10 @@ export function createDesktopEditor({
   const returnKey = mac ? 'Return' : 'Enter'
 
   const bar = documentName.closest('header')
-  const back = button('工作台', { glyph: 'back', title: '返回工作台' })
-  const documentGlyph = element('span', 'editor-document-icon')
-  documentGlyph.append(icon('document'))
+  const back = button('首页', { glyph: 'back', title: '返回首页' })
+  const documentGlyph = element('img', 'editor-document-icon')
+  documentGlyph.alt = ''
+  documentGlyph.src = new URL('./sizhi-smm-file.svg', import.meta.url).href
   const identity = element('div', 'editor-document-identity')
   const statusRow = element('div', 'editor-document-status')
   const statusDot = element('span', 'editor-status-dot')
@@ -96,9 +96,9 @@ export function createDesktopEditor({
   firstNodeTip.setAttribute('role', 'note')
   firstNodeTip.hidden = true
   let firstNodeTipSeen = false
-  const dismissTip = button('关闭首用提示', { glyph: 'close', iconOnly: true })
+  const dismissTip = button('关闭快捷键提示', { glyph: 'close', iconOnly: true })
   const tipText = element('span')
-  tipText.append('结束编辑后，', element('kbd', '', 'Tab'), ' 子节点，', element('kbd', '', returnKey), ' 同级节点')
+  tipText.append('编辑完成后，', element('kbd', '', 'Tab'), ' 添加子节点，', element('kbd', '', returnKey), ' 添加同级节点')
   firstNodeTip.append(tipText, dismissTip)
   saveButton.className = 'editor-button editor-primary'
   saveButton.title = `保存（${command}S）`
@@ -109,14 +109,17 @@ export function createDesktopEditor({
   const importFile = button('导入并替换…')
   const exportButton = button('导出', { glyph: 'export' })
   const exportFormats = new Map([
-    ['png', ['PNG 图片', '按当前展开状态生成图片，适合分享或插入文档。']],
-    ['pdf', ['PDF 文档', '按当前展开状态输出，文字与链接随画面栅格化。可选整图一页或 A4 横向分页。']],
-    ['smm', ['导图文件', '保存可继续编辑的 .smm 副本，保留导图的节点和结构。']],
-    ['md', ['Markdown 大纲', '以 Markdown 输出节点标题和层级。']]
+    ['png', ['PNG 图片', '按当前展开状态生成图片，可直接分享或插入文档。']],
+    ['pdf', ['PDF 文档', '把当前画面作为图片保存到 PDF，可选整图一页或 A4 横向分页。']],
+    ['html', ['交互式 HTML', '保留所有分支和当前折叠状态。离线打开后，点击分支标题即可展开或折叠。']],
+    ['smm', ['导图文件', '保存一份可继续编辑的 .smm 副本。']],
+    ['md', ['Markdown 大纲', '将节点标题按层级导出为 Markdown 大纲。']]
   ])
   const moreFiles = button('文件操作', { glyph: 'more', iconOnly: true })
   const historyButton = button('历史版本…')
   const shortcutsButton = button('键盘快捷键')
+  const aboutButton = button('关于思枝')
+  aboutButton.setAttribute('aria-haspopup', 'dialog')
 
   const undo = button('撤销', { glyph: 'undo', title: `撤销（${command}Z）`, iconOnly: true })
   const redo = button('重做', { glyph: 'redo', title: `重做（${shiftCommand}Z）`, iconOnly: true })
@@ -151,7 +154,7 @@ export function createDesktopEditor({
   search.type = 'search'
   search.placeholder = `查找节点（${command}F）`
   search.maxLength = 1024
-  search.setAttribute('aria-label', '节点关键词')
+  search.setAttribute('aria-label', '查找节点')
   const searchBox = element('div', 'editor-search-box')
   searchBox.append(icon('search'), search)
   const navSummary = element('span', 'editor-node-count')
@@ -169,7 +172,7 @@ export function createDesktopEditor({
   const replaceAll = button('全部替换')
   const replaceActions = element('div', 'editor-replace-actions')
   replaceActions.append(replaceCurrent, replaceAll)
-  const replaceHint = element('p', 'editor-replace-hint', '替换适用于普通文本节点。')
+  const replaceHint = element('p', 'editor-replace-hint', '可替换普通文本节点中的文字。')
   replacePanel.append(replacement, replaceActions, replaceHint)
   const list = element('ul', 'editor-node-list')
   list.setAttribute('aria-label', '导图节点')
@@ -206,9 +209,9 @@ export function createDesktopEditor({
   const themeLabel = element('label', '', '主题')
   layoutLabel.append(layout, layoutPreview)
   themeLabel.append(theme, themePreview)
-  const themeNotice = element('p', 'editor-format-hint', '切换主题会将全图主题设置恢复为所选预设。')
+  const themeNotice = element('p', 'editor-format-hint', '切换主题会将整张导图的主题设置替换为所选预设。')
   themeNotice.hidden = true
-  const formatNotice = element('p', 'editor-format-notice', '保存为完整导图格式后，可保留当前布局和主题。')
+  const formatNotice = element('p', 'editor-format-notice', '保存为完整导图格式即可保留当前布局和主题。')
   formatNotice.hidden = true
   format.append(layoutLabel, themeLabel, themeNotice, formatNotice)
 
@@ -522,7 +525,9 @@ export function createDesktopEditor({
   exportConfirm.classList.add('editor-export-confirm', 'editor-primary')
   const exportActions = element('div', 'editor-export-actions')
   exportActions.append(exportCancel, exportRefresh, exportConfirm)
-  exportDialog.append(exportFilename, exportDescription, pdfSettings, exportStage, exportDimensions, exportStatus, exportActions)
+  const exportContent = element('div', 'editor-export-content')
+  exportContent.append(exportFilename, exportDescription, pdfSettings, exportStage, exportDimensions)
+  exportDialog.append(exportContent, exportStatus, exportActions)
 
   const insert = createEditorInsert({
     dialog, button, edit, canInsertFormula,
@@ -546,10 +551,10 @@ export function createDesktopEditor({
   const moreExportHeading = element('div', 'editor-menu-heading', moreExportLabel)
   moreExportHeading.setAttribute('aria-hidden', 'true')
   moreExports.append(moreExportHeading, exportItem('md'))
-  const exportItems = [...['png', 'pdf', 'smm'].map(exportItem), moreExports]
+  const exportItems = [...['png', 'pdf', 'html', 'smm'].map(exportItem), moreExports]
   const fileActions = element('div', 'editor-file-actions')
   fileActions.append(saveButton, menu('editor-exports', exportButton, exportItems, { chevron: true }),
-    menu('editor-files', moreFiles, [saveAs, copyButton, importFile, historyButton, shortcutsButton]))
+    menu('editor-files', moreFiles, [saveAs, copyButton, importFile, historyButton, shortcutsButton, aboutButton]))
   bar.replaceChildren(back, documentGlyph, identity, firstNodeTip, fileActions)
   const viewTools = group(outline, find, appearance)
   viewTools.classList.add('editor-view-tools')
@@ -693,7 +698,7 @@ export function createDesktopEditor({
     const { signal } = controller
     session.image = null
     exportStage.replaceChildren()
-    exportStage.hidden = format === 'smm'
+    exportStage.hidden = format === 'smm' || format === 'html'
     exportDimensions.textContent = ''
     exportStatus.textContent = '正在生成预览…'
     exportRefresh.hidden = true
@@ -719,6 +724,7 @@ export function createDesktopEditor({
         exportStage.append(element('pre', '', preview.text || '（空白大纲）'))
         if (preview.truncated) exportDimensions.textContent = '预览显示开头部分，导出时写入完整大纲。'
       }
+      if (format === 'html') exportDimensions.textContent = `${preview.nodeCount} 个节点 · ${preview.branchCount} 个可折叠分支`
       exportStatus.textContent = ''
       exportConfirm.disabled = false
     } catch (error) {
@@ -742,6 +748,7 @@ export function createDesktopEditor({
     exportSession = { format, controller: new AbortController() }
     updateExportName(exportSession)
     exportDialog.showModal()
+    exportContent.scrollTop = 0
     void renderExportPreview(exportSession)
   }
 
@@ -768,7 +775,7 @@ export function createDesktopEditor({
     const args = { format, stem, previewed: true }
     if (format === 'pdf') args.pdfLayout = pdfLayout.value
     for (const control of [exportClose, exportCancel, exportConfirm, pdfLayout]) control.disabled = true
-    exportStatus.textContent = '正在等待保存位置…'
+    exportStatus.textContent = '请在保存窗口中选择文件位置。'
     try {
       const result = await action('export', args)
       if (result?.ok) {
@@ -1000,7 +1007,7 @@ export function createDesktopEditor({
   function showNodeStyle(node) {
     nodeFields.hidden = !node
     nodeStyleTarget.textContent = node ? titleOf({ data: node.getData() }) || '空白节点' :
-      selection().length > 1 ? '请选择单个节点查看样式。' : '选择一个节点以调整样式。'
+      selection().length > 1 ? '请选择一个节点来查看样式。' : '选择节点后可调整样式。'
     if (!node) return
     const nodeShape = node.getStyle('shape', false) || 'rectangle'
     const unknown = shape.querySelector('[data-custom]')
@@ -1179,7 +1186,7 @@ export function createDesktopEditor({
     }
     walk(root, 0, '')
     list.classList.toggle('editor-search-results', Boolean(query))
-    if (query && !rows.size) fragment.append(element('li', 'editor-list-empty', '没有匹配的节点'))
+    if (query && !rows.size) fragment.append(element('li', 'editor-list-empty', '没有匹配的节点，试试其他关键词。'))
     list.replaceChildren(fragment)
     navSummary.textContent = query ? `${rows.size} 条结果` : `${entries.size} 个节点`
     markSelection()
@@ -1215,7 +1222,7 @@ export function createDesktopEditor({
     map.updateData(tree)
     map.command.originAddHistory()
     changed()
-    showNotification(`已替换 ${count} 个节点的文本。`, 'success')
+    showNotification(`已替换 ${count} 个节点中的文字。`, 'success')
   }
 
   function editTitle(uid) {
@@ -1347,7 +1354,7 @@ export function createDesktopEditor({
       const result = await runFile(restore ? 'history-restore' : 'history-open', { id })
       if (result?.ok) {
         versions.close()
-        if (restore) showNotification('已恢复历史版本。请检查后手动保存。', 'success')
+        if (restore) showNotification('已恢复历史版本。确认内容后，点击「保存」。', 'success')
       } else if (!result?.canceled) {
         versionStatus.textContent = result?.message || (restore ? '无法恢复历史版本。' : '无法打开历史版本。')
       }
@@ -1378,7 +1385,7 @@ export function createDesktopEditor({
       fragment.append(item)
     }
     versionList.replaceChildren(fragment)
-    versionStatus.textContent = versionsData.length ? '' : '此导图尚无历史版本。'
+    versionStatus.textContent = versionsData.length ? '' : '暂无历史版本。可创建一个版本来保留当前内容。'
   }
 
   async function loadVersions() {
@@ -1421,7 +1428,7 @@ export function createDesktopEditor({
   importFile.addEventListener('click', async () => {
     if (blocked || isComposing()) return
     const result = await runFile('import-replace')
-    if (result?.ok) showNotification('已导入，可保存到当前文档。', 'success')
+    if (result?.ok) showNotification('已导入到当前画布。确认内容后，点击「保存」。', 'success')
   })
   historyButton.addEventListener('click', () => {
     if (blocked || isComposing()) return
@@ -1446,6 +1453,7 @@ export function createDesktopEditor({
     }
   })
   shortcutsButton.addEventListener('click', () => shortcuts.showModal())
+  aboutButton.addEventListener('click', () => { void runFile('about') })
   retry.addEventListener('click', () => saveButton.click())
   recover.addEventListener('click', () => copyButton.click())
   reveal.addEventListener('click', () => { if (outputPath) runFile('reveal-output', { path: outputPath }) })
@@ -1730,7 +1738,7 @@ export function createDesktopEditor({
         message = '保存失败'
         tone = 'error'
       } else if (state.reviewPending) {
-        message = '有待审核的修改'
+        message = 'Codex 的修改待确认'
         tone = 'warning'
       } else if (!state.hasPath) {
         message = '尚未保存'
@@ -1744,13 +1752,13 @@ export function createDesktopEditor({
       }
       if (status.textContent !== message) status.textContent = message
       statusRow.dataset.tone = tone
-      status.title = state.saveError?.message || (state.reviewPending ? '请检查 Codex 修改并手动保存。' : state.saveNotice || message)
+      status.title = state.saveError?.message || (state.reviewPending ? '请在画布上检查这些修改，确认后再手动保存。' : state.saveNotice || message)
       status.setAttribute('aria-busy', String(state.saving))
       const disconnected = state.ready && !state.connected
       const problem = disconnected || state.saveError
       warning.hidden = !problem
       warning.dataset.tone = disconnected ? 'warning' : 'error'
-      const detail = disconnected ? '与本机服务的连接已断开，可保存当前副本。' : state.saveError?.message ?? ''
+      const detail = disconnected ? '连接已断开。你仍可保存当前导图的副本。' : state.saveError?.message ?? ''
       if (warningMessage.textContent !== detail) warningMessage.textContent = detail
       retry.hidden = disconnected
       retry.disabled = saveButton.disabled

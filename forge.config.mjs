@@ -1,30 +1,35 @@
 import { copyFile, mkdir } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import preview from './desktop/preview.cjs'
 
 const resources = process.env.LOCAL_MINDMAP_PACKAGE_RESOURCES
-const isPreviewBuild = process.env.LOCAL_MINDMAP_PREVIEW === '1'
-const bundleName = isPreviewBuild ? preview.previewName : '本机思维导图'
-const bundleId = isPreviewBuild ? 'com.localmindmap.desktop.preview' : 'com.localmindmap.desktop'
+const { productName } = createRequire(import.meta.url)('./package.json')
+const documentIcon = 'sizhi-smm-file.icns'
+const rendererAssets = ['/public', '/public/sizhi-icon.svg', '/public/sizhi-icon.png', '/public/sizhi-wordmark.svg', '/public/sizhi-smm-file.svg']
 
 export default {
-  outDir: process.env.LOCAL_MINDMAP_PACKAGE_OUT_DIR || (isPreviewBuild ? preview.previewOutputDirectory : 'build/desktop'),
+  outDir: process.env.LOCAL_MINDMAP_PACKAGE_OUT_DIR || 'build/desktop',
   hooks: {
     prePackage() {
       if (!resources) throw new Error('请运行 npm run package:mac 以准备应用资源。')
     }
   },
   packagerConfig: {
-    name: bundleName,
+    name: productName,
     icon: fileURLToPath(new URL('./desktop/app-icon.icns', import.meta.url)),
-    appBundleId: bundleId,
+    appBundleId: 'com.localmindmap.desktop',
     asar: true,
     prune: false,
-    ignore: file => file !== '' && file !== '/package.json' && file !== '/desktop' && !file.startsWith('/desktop/'),
-    extraResource: resources && ['runtime', 'local-mindmap'].map(directory => join(resources, directory)),
+    ignore: file => !['', '/package.json', '/desktop', ...rendererAssets].includes(file) && !file.startsWith('/desktop/'),
+    extraResource: resources && [
+      join(resources, 'runtime'),
+      join(resources, 'local-mindmap'),
+      join(resources, 'document-icon.node'),
+      fileURLToPath(new URL(`./design/${documentIcon}`, import.meta.url))
+    ],
     afterCopyExtraResources: [async ({ buildPath }) => {
-      const licenseDirectory = join(buildPath, `${bundleName}.app`, 'Contents', 'Resources', 'third-party-licenses')
+      const licenseDirectory = join(buildPath, `${productName}.app`, 'Contents', 'Resources', 'third-party-licenses')
       await mkdir(licenseDirectory)
       await Promise.all([
         copyFile(join(buildPath, 'LICENSE'), join(licenseDirectory, 'Electron-LICENSE.txt')),
@@ -39,7 +44,8 @@ export default {
         CFBundleTypeName: 'SimpleMindMap 导图',
         CFBundleTypeRole: 'Editor',
         CFBundleTypeExtensions: ['smm'],
-        LSHandlerRank: isPreviewBuild ? 'None' : 'Alternate'
+        CFBundleTypeIconFile: documentIcon,
+        LSHandlerRank: 'Alternate'
       }],
       NSHighResolutionCapable: true
     },

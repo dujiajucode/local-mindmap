@@ -102,6 +102,22 @@ export function safeImage(value) {
   return safeLink(value, false)
 }
 
+export function bitmapType(bytes) {
+  const header = String.fromCharCode(...bytes)
+  if (header.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png'
+  if (header.startsWith('\xff\xd8\xff')) return 'image/jpeg'
+  if (/^GIF8[79]a/.test(header)) return 'image/gif'
+  if (header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP') return 'image/webp'
+  if (header.startsWith('BM')) return 'image/bmp'
+  if (bytes.length < 16 || header.slice(4, 8) !== 'ftyp') return ''
+  const boxLength = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0)
+  const brands = header.slice(8, 12) + header.slice(16, Math.min(boxLength, bytes.length))
+  for (let offset = 0; offset + 4 <= brands.length; offset += 4) {
+    if (['avif', 'avis'].includes(brands.slice(offset, offset + 4))) return 'image/avif'
+  }
+  return ''
+}
+
 export function sanitizeDocument(value, cleanRichText) {
   const wrapped = record(value) && Object.hasOwn(value, 'root')
   const root = wrapped ? value.root : value

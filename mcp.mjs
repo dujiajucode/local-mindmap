@@ -24,7 +24,7 @@ async function request(action, input) {
     return await agentRequest(action, input, target, { owner: 'desktop' })
   } catch (error) {
     if (error.code === 'EDITOR_UNAVAILABLE') {
-      throw Object.assign(new Error('请先打开本机思维导图桌面客户端。'), { code: 'DESKTOP_NOT_RUNNING' })
+      throw Object.assign(new Error('请先打开思枝桌面版。'), { code: 'DESKTOP_NOT_RUNNING' })
     }
     throw error
   }

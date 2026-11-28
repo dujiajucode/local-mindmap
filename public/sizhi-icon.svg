@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"
+  role="img" aria-labelledby="sizhi-icon-title" xml:lang="zh-CN">
+  <title id="sizhi-icon-title">思枝双色叶图标</title>
+  <rect width="128" height="128" rx="32" fill="#5846D2"/>
+  <path d="M39 94C58 80 75 54 72 33M60 73C56 58 46 47 34 44M68 61C77 57 88 56 97 59"
+    fill="none" stroke="#FBFAFF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M65 33C63 27 70 21 81 19C83 30 79 39 72 39C68 39 66 37 65 33Z"
+    transform="translate(34 44) rotate(-74) scale(1.12 1.12) translate(-72 -33)" fill="#CCE982"/>
+  <path d="M65 33C63 27 70 21 81 19C83 30 79 39 72 39C68 39 66 37 65 33Z"
+    transform="translate(97 59) rotate(51) scale(1.08 1.08) translate(-72 -33)" fill="#CCE982"/>
+  <path d="M65 33C63 27 70 21 81 19C83 30 79 39 72 39C68 39 66 37 65 33Z"
+    transform="translate(39 94) rotate(191) scale(1.36 1.36) translate(-72 -33)" fill="#DFF69B"/>
+  <path d="M65 33C63 27 70 21 81 19C83 30 79 39 72 39C68 39 66 37 65 33Z" fill="#DFF69B"/>
+</svg>

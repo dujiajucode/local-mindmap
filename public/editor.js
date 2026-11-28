@@ -3,7 +3,9 @@ import { cleanDocument } from './editor-content.js'
 import { createDesktopEditor } from './desktop-editor.js'
 import { maximumDocumentBytes, prepareAttachmentRebase, safeLink } from './document-data.js'
 import { readBitmap } from './editor-insert.js'
+import { createHtmlExport } from './html-export.js'
 
+const productName = document.title
 const documentName = document.querySelector('#document-name')
 const status = document.querySelector('#status')
 const saveButton = document.querySelector('#save')
@@ -18,7 +20,7 @@ const app = document.querySelector('#app')
 const id = new URLSearchParams(location.search).get('id')
 const session = sessionStorage.getItem('local-mindmap-session')
 const ws = session ? new WebSocket(`ws://${location.host}/editor/${id}`, ['local-mindmap', session]) : null
-if (!ws) status.textContent = desktop ? '无法连接编辑器，请从工作台重新打开。' : '请用启动器或 npm run open 打开文档。'
+if (!ws) status.textContent = desktop ? '无法打开导图。请返回首页后重试。' : '请从启动器打开导图，也可运行 npm run open。'
 let map
 let metadata
 let ready = false
@@ -143,12 +145,13 @@ function busy() {
 }
 
 function stripHtml(text) {
-  const sanitized = new DOMParser().parseFromString(text, 'text/html')
-  for (const element of sanitized.querySelectorAll('br')) element.replaceWith('\n')
-  for (const element of sanitized.querySelectorAll('.ql-formula[data-value]')) {
+  const template = document.createElement('template')
+  template.innerHTML = text
+  for (const element of template.content.querySelectorAll('br')) element.replaceWith('\n')
+  for (const element of template.content.querySelectorAll('.ql-formula[data-value]')) {
     element.replaceWith(`$${element.dataset.value}$`)
   }
-  return sanitized.body.textContent.trim()
+  return template.content.textContent.trim()
 }
 
 function nodeTitle(data) {
@@ -174,7 +177,7 @@ function settleLocalEdit() {
 }
 
 function titleDocument() {
-  document.title = `${metadata.name} · 本机思维导图`
+  document.title = `${metadata.name} · ${productName}`
   documentName.textContent = metadata.name
   documentName.title = metadata.path ?? metadata.name
 }
@@ -235,7 +238,7 @@ function finishSave(message, isConnected = connected()) {
     savedSignature = completed.signature
     replaced = replacementWrapped = false
     reviewPending = false
-    const sanitizedNotice = '已保存。部分内容已规范化或过滤，重新打开可查看保存版本。'
+    const sanitizedNotice = '已保存。部分内容在保存时经过调整或移除，重新打开导图可查看保存结果。'
     if (desktop) {
       saveError = null
       saveNotice = message.sanitized ? sanitizedNotice : null
@@ -250,11 +253,11 @@ function finishSave(message, isConnected = connected()) {
 }
 
 function save({ grant, convert = false, fromDirectory, toDirectory } = {}) {
-  if (!ready || !connected()) throw error('DISCONNECTED', '与本机服务的连接已断开，可以保存当前副本。')
+  if (!ready || !connected()) throw error('DISCONNECTED', '连接已断开。请保存当前导图的副本。')
   if (saving) return saving.promise
   const snapshot = settleLocalEdit()
   if (!snapshot) throw error('EDITOR_BUSY', '请先完成当前编辑再保存。')
-  if (desktop && typeof grant !== 'string') throw error('SAVE_GRANT_REQUIRED', '请选择已授权的保存位置。')
+  if (desktop && typeof grant !== 'string') throw error('SAVE_GRANT_REQUIRED', '请选择保存位置后重试。')
   const wrapped = metadata.wrapped || (desktop && convert)
   if (desktop && !wrapped && editorState().modifiedFormat) {
     throw error('FORMAT_CONVERSION_REQUIRED', '此文档需要以完整导图格式保存。')
@@ -280,7 +283,7 @@ function save({ grant, convert = false, fromDirectory, toDirectory } = {}) {
   try {
     send({ type: 'save', requestId, source, ...(desktop ? { grant } : {}) })
   } catch {
-    finishSave({ requestId, error: { code: 'DISCONNECTED', message: '保存连接已断开，可以保存当前副本。' } })
+    finishSave({ requestId, error: { code: 'DISCONNECTED', message: '保存时连接断开。请保存当前导图的副本。' } })
   }
   reportState()
   return promise
@@ -452,14 +455,14 @@ ws?.addEventListener('message', async event => {
 ws?.addEventListener('close', () => {
   saveButton.disabled = true
   if (map) {
-    const message = `与本机服务的连接已断开，可以${desktop ? '保存' : '下载'}当前副本。`
+    const message = `连接已断开。你仍可${desktop ? '保存' : '下载'}当前导图的副本。`
     if (saving) finishSave({ requestId: saving.id, error: { code: 'DISCONNECTED', message } }, false)
     if (!desktop) {
       status.textContent = message
       copyButton.hidden = false
     }
   } else if (!status.textContent) {
-    status.textContent = `这个打开链接已失效。请从${desktop ? '工作台' : '「文件」'}重新打开。`
+    status.textContent = `打开链接已失效。请从${desktop ? '首页' : '「文件」'}重新打开导图。`
   }
   reportState()
 })
@@ -553,7 +556,8 @@ async function replaceDocument({ wrapped, value }) {
 }
 
 async function whileExporting(render, signal) {
-  if (!settleLocalEdit() || closing) throw error('EDITOR_BUSY', '请先完成当前编辑再导出。')
+  const snapshot = settleLocalEdit()
+  if (!snapshot || closing) throw error('EDITOR_BUSY', '请先完成当前编辑再导出。')
   exporting = true
   app.inert = true
   reportState()
@@ -561,14 +565,14 @@ async function whileExporting(render, signal) {
   let abort
   try {
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(error('EXPORT_TIMEOUT', '生成导出内容超时。请重试。')), 60_000)
+      timer = setTimeout(() => reject(error('EXPORT_TIMEOUT', '导出准备超时。请重试。')), 60_000)
       if (signal) {
         abort = () => reject(signal.reason)
         if (signal.aborted) abort()
         else signal.addEventListener('abort', abort, { once: true })
       }
     })
-    return await Promise.race([timeout, render()])
+    return await Promise.race([timeout, render(snapshot.data)])
   } finally {
     clearTimeout(timer)
     if (abort) signal.removeEventListener('abort', abort)
@@ -586,9 +590,18 @@ function exportBase64(artifact) {
 
 async function prepareExport(format, signal) {
   preparedExport = undefined
+  if (format === 'html') {
+    const result = await whileExporting(async ({ root }) => {
+      const exportRevision = revision
+      return { ...await createHtmlExport(root, node => nodeTitle(node.data)), revision: exportRevision }
+    }, signal)
+    signal.throwIfAborted()
+    preparedExport = { format, revision: result.revision, artifact: result.html }
+    return { nodeCount: result.nodeCount, branchCount: result.branchCount }
+  }
   const result = await whileExporting(async () => ({
     format, revision,
-    artifact: format === 'smm' ? '' : await map.export(format === 'md' ? 'md' : 'png', false, '本机思维导图')
+    artifact: format === 'smm' ? '' : await map.export(format === 'md' ? 'md' : 'png', false, productName)
   }), signal)
   signal.throwIfAborted()
   if (format === 'smm') {
@@ -613,14 +626,19 @@ function currentExport(format) {
 
 function exportDesktop(format, previewed, pdfLayout) {
   if (format === 'markdown') format = 'md'
-  if (!['md', 'png', 'pdf'].includes(format)) throw error('INVALID_EXPORT_FORMAT', '请选择 Markdown、PNG 或 PDF。')
-  return whileExporting(async () => {
+  if (!['md', 'png', 'pdf', 'html'].includes(format)) throw error('INVALID_EXPORT_FORMAT', '请选择支持的导出格式。')
+  return whileExporting(async ({ root }) => {
     const prepared = previewed ? currentExport(format) : null
+    if (format === 'html') {
+      if (prepared) return { html: prepared }
+      const { html } = await createHtmlExport(root, node => nodeTitle(node.data))
+      return { html }
+    }
     if (format === 'pdf' && pdfLayout === 'a4') {
       if (!prepared) throw error('EXPORT_CHANGED', '请先生成 PDF 预览。')
       return { base64: exportBase64(prepared) }
     }
-    const artifact = !prepared ? await map.export(format, false, '本机思维导图')
+    const artifact = !prepared ? await map.export(format, false, productName)
       : format === 'pdf' ? await map.doExportPDF.pdf(prepared) : prepared
     return { base64: exportBase64(artifact) }
   })
@@ -645,7 +663,7 @@ async function pasteImageChild(image, parent, canApply) {
     })
     map.command.originAddHistory()
   } catch (failure) {
-    if (canApply()) desktopUI.showNotification(failure?.message || '无法粘贴剪贴板中的图片。', 'error')
+    if (canApply()) desktopUI.showNotification(failure?.message || '无法粘贴图片。请重新复制图片后重试。', 'error')
   }
 }
 
@@ -689,7 +707,7 @@ function handleCanvasClipboard(event) {
       }
       clipboardData.setData('text/plain', text)
     } catch {
-      desktopUI.showNotification('无法将节点写入剪贴板。', 'error')
+      desktopUI.showNotification('无法复制节点。请重试。', 'error')
       return false
     }
     event.preventDefault()

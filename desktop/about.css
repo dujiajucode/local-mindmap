@@ -1,0 +1,255 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f8f8fc, #1b1c25);
+  --surface: light-dark(#fff, #22242f);
+  --text: light-dark(#262438, #f2f1fa);
+  --muted: light-dark(#57566d, #b5b4ca);
+  --line: light-dark(#e1e0ed, #3b3c4d);
+  --accent: light-dark(#5341b9, #c3baff);
+  --tint: light-dark(#edebff, #383254);
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button, input {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#overview {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 17px;
+  overflow: auto;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 28%, color-mix(in srgb, var(--tint) 80%, transparent), transparent),
+    var(--page);
+  text-align: center;
+}
+
+.product-icon {
+  display: block;
+  border-radius: 23px;
+  box-shadow: 0 9px 22px light-dark(#5846d238, #0007);
+}
+
+.product-identity h1 img {
+  display: block;
+  margin-inline: auto;
+}
+
+.product-identity p {
+  margin-block-start: 5px;
+  color: var(--muted);
+}
+
+.product-identity .slogan-highlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.product-meta {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#copyright {
+  margin-block-start: 3px;
+}
+
+.license-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.license-actions button {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#license-navigation {
+  display: flex;
+  flex: none;
+  padding: 12px 24px 0;
+}
+
+#back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  color: var(--accent);
+}
+
+#back-button span {
+  font-size: 22px;
+  line-height: .7;
+}
+
+#third-party,
+#license-detail {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 24px 20px;
+}
+
+.catalog-header,
+.detail-header {
+  display: grid;
+  gap: 5px;
+}
+
+.catalog-header h1,
+.detail-header h1 {
+  overflow-wrap: anywhere;
+  font-size: 23px;
+  line-height: 1.25;
+}
+
+.catalog-header p,
+.detail-header p,
+.notice {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#license-search {
+  width: 100%;
+  min-height: 36px;
+  margin-block-start: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+#license-search::placeholder {
+  color: var(--muted);
+}
+
+#retry-catalog,
+#retry-detail {
+  align-self: start;
+}
+
+#license-groups,
+#license-text {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+#license-groups:empty {
+  visibility: hidden;
+}
+
+.license-group h2 {
+  padding: 8px 11px;
+  border-block-end: 1px solid var(--line);
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.license-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-block-end: 1px solid var(--line);
+}
+
+.license-item h3 {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.license-meta {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.license-files {
+  display: flex;
+  max-width: 48%;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.license-file {
+  min-height: 28px;
+  padding: 3px 8px;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: end;
+}
+
+#license-text {
+  padding: 11px;
+  overflow-wrap: anywhere;
+  font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  user-select: text;
+}

@@ -8,18 +8,18 @@ import { dirname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
-import preview from '../desktop/preview.cjs'
+import { loadSoftwareLicenses } from '../lib/software-licenses.cjs'
+import { buildDocumentIcon } from './build-document-icon.mjs'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
-const isPreviewBuild = process.env.LOCAL_MINDMAP_PREVIEW === '1'
-const bundleName = isPreviewBuild ? preview.previewName : '本机思维导图'
-const outputDirectory = resolve(project, process.env.LOCAL_MINDMAP_PACKAGE_OUT_DIR ||
-  (isPreviewBuild ? preview.previewOutputDirectory : 'build/desktop'))
-const bundle = join(outputDirectory, `${bundleName}-darwin-arm64`, `${bundleName}.app`)
-const archiveName = 'node-v24.22.3-darwin-arm64.tar.xz'
-const archiveDigest = '1d64136c8a43d648d1b3bad10797a4c995b1ca032d2bde8799de43b37f058fe5'
-const archiveSource = `https://nodejs.org/dist/v24.22.3/${archiveName}`
 const require = createRequire(import.meta.url)
+const { productName } = require('../package.json')
+const outputDirectory = resolve(project, process.env.LOCAL_MINDMAP_PACKAGE_OUT_DIR || 'build/desktop')
+const bundle = join(outputDirectory, `${productName}-darwin-arm64`, `${productName}.app`)
+const runtimeVersion = '24.22.3'
+const archiveName = `node-v${runtimeVersion}-darwin-arm64.tar.xz`
+const archiveDigest = '1d64136c8a43d648d1b3bad10797a4c995b1ca032d2bde8799de43b37f058fe5'
+const archiveSource = `https://nodejs.org/dist/v${runtimeVersion}/${archiveName}`
 const forgeManifestPath = require.resolve('@electron-forge/cli/package.json')
 const forgeExecutable = join(dirname(forgeManifestPath), require(forgeManifestPath).bin['electron-forge'])
 
@@ -40,6 +40,7 @@ try {
   const applicationResources = join(staging, 'local-mindmap')
   await mkdir(runtime)
   await mkdir(applicationResources)
+  buildDocumentIcon(join(staging, 'document-icon.node'))
 
   if (!localArchive) {
     const response = await fetch(archiveSource, { signal: AbortSignal.timeout(300_000) })
@@ -55,16 +56,20 @@ try {
     '-xJf', archive, '-C', runtime, '--strip-components', '1',
     `${archiveDirectory}/bin/node`, `${archiveDirectory}/LICENSE`
   ], { stdio: 'inherit' })
+  await writeFile(join(runtime, 'version'), `${runtimeVersion}\n`, { flag: 'wx' })
 
-  const resourceNames = ['server.mjs', 'mcp.mjs', 'lib', 'public', 'vendor', 'package.json', 'package-lock.json', 'examples']
+  const resourceNames = [
+    'server.mjs', 'mcp.mjs', 'lib', 'public', 'vendor', 'package.json', 'package-lock.json', 'examples', 'LICENSE', 'licenses'
+  ]
   await Promise.all(resourceNames.map(name => cp(join(project, name), join(applicationResources, name), { recursive: true })))
-  if (isPreviewBuild) await writeFile(join(applicationResources, preview.previewMarker), '', { flag: 'wx' })
+  await writeFile(join(applicationResources, 'build-date'), `${new Date().toISOString()}\n`, { flag: 'wx' })
   execFileSync('npm', [
     'ci', '--omit=dev', '--ignore-scripts', '--no-bin-links', '--no-audit', '--no-fund', '--registry=https://registry.npmjs.org'
   ], { cwd: applicationResources, stdio: 'inherit' })
   const saxesDirectory = join(applicationResources, 'node_modules', 'saxes')
   const saxesManifest = JSON.parse(await readFile(join(saxesDirectory, 'package.json'), 'utf8'))
   await cp(join(project, 'scripts', 'licenses', `saxes-${saxesManifest.version}.txt`), join(saxesDirectory, 'LICENSE'))
+  await loadSoftwareLicenses({ projectRoot: applicationResources, runtimeExecutable: join(runtime, 'bin', 'node') })
 
   execFileSync(process.execPath, [forgeExecutable, 'package', '--platform=darwin', '--arch=arm64'], {
     cwd: project,
