@@ -1,32 +1,32 @@
-# 思枝
+# <img src="design/sizhi-logo-10e-with-slogan.svg" width="420" alt="思枝。和 AI 一起，让思想开枝散叶。">
 
-<img src="public/sizhi-icon.svg" width="80" height="80" alt="思枝应用图标">
+思枝是一款面向 macOS、Windows 和 Linux 的开源思维导图应用。导图以 `.smm` 文件保存在所选位置，可以离线编辑。连接同一台电脑上的 Codex 后，可以请它修改画布，由你检查并保存。
 
-**和 AI 一起，让思想开枝散叶。**
-
-思枝是一款面向 Mac 的开源思维导图应用。导图以 `.smm` 文件保存在所选位置，可以离线编辑。连接同一台 Mac 上的 Codex 后，可以和它一起修改画布，由你确认并保存。
-
-思枝支持 Markdown 导入、历史版本，以及 PNG、PDF、交互式 HTML 和 Markdown 导出。项目目前处于本机验证阶段，可从源码运行或自行构建应用包。
+各平台都提供本机浏览器入口。Apple Silicon Mac 还提供桌面版，支持 Markdown 导入、历史版本，以及 PNG、PDF、交互式 HTML 和 Markdown 导出。项目目前处于本机验证阶段。
 
 ## 从源码运行
 
-桌面入口需要 Apple Silicon Mac（macOS 13.5 或更新版本）、Xcode 命令行工具和含 Node-API 头文件的 arm64 Node.js。支持 Node.js 22.22.2 或更新的 22.x、24.15.0 或更新的 24.x，以及 26 或更新版本。首次准备依赖需要联网。
-
-在终端运行以下命令。
+准备 Git、`tar`、默认浏览器和带 npm 的 Node.js。支持 Node.js 22.22.2 或更新的 22.x、24.15.0 或更新的 24.x，以及 26 或更新版本。首次准备依赖需要联网。
 
 ```sh
 git clone https://github.com/dujiajucode/local-mindmap.git
 cd local-mindmap
 npm ci
 npm run setup
-npm run desktop
+npm run web
 ```
 
-在首页新建导图，或先复制 [项目计划.smm](examples/项目计划.smm)，再用「打开导图」选择副本。
+| 平台 | 启动方式 |
+| --- | --- |
+| macOS | `npm run web`，Apple Silicon Mac 还可运行 `npm run desktop`。 |
+| Windows | `npm run web`，也可[关联 `.smm` 文件](#浏览器入口)后从资源管理器打开。 |
+| Linux | `npm run web`。 |
 
-## 打开与安装思枝
+Windows 和 Linux 的浏览器入口尚待实机验证。浏览器默认打开示例目录。可以先复制 [项目计划.smm](examples/项目计划.smm)，再运行 `npm run open -- "<副本路径>"` 练习。
 
-在 Apple Silicon Mac（macOS 13.5 或更新版本）上，按[构建与验证](#构建与验证)生成 `build/desktop/思枝-darwin-arm64/思枝.app`。先退出正在运行的旧应用，再在访达中双击生成的 `思枝.app`，即可本机验收。
+## macOS 桌面应用
+
+桌面开发和打包需要 Apple Silicon Mac（macOS 13.5 或更新版本）、Xcode 命令行工具和含 Node-API 头文件的 arm64 Node.js。按[构建与验证](#构建与验证)生成 `build/desktop/思枝-darwin-arm64/思枝.app`。先退出正在运行的旧应用，再在访达中双击生成的 `思枝.app`，即可本机验收。
 
 1. 如需安装，将 `思枝.app` 拖进访达的「应用程序」，再双击打开。由「本机思维导图」升级时，思枝会继续使用原来的最近文件、偏好设置和历史版本。
 2. 从首页选择「新建导图」「打开导图」「从模板新建」或「导入 Markdown」。最近文件最多记录 20 份最近成功打开或保存的导图，显示文件位置和最近修改时间，可按文件名或路径搜索。每个文件的菜单提供文件大小、「在访达中显示」和「从最近文件移除」。可通过「管理最近文件 → 清除最近记录」清空列表。每份打开的导图使用自己的窗口，再次打开同一文件会切到已有窗口。
@@ -39,6 +39,8 @@ npm run desktop
 从浏览器版迁移时，先在原标签页保存或下载副本，再关闭标签页并退出旧的本机服务。如果桌面版仍提示旧服务在运行，可用 `lsof -nP -iTCP:43176 -sTCP:LISTEN` 查找进程。将 `PID` 替换为查到的进程号，先用 `ps -p PID -o command=` 确认该进程指向本项目的 `server.mjs`，再用 `kill -TERM PID` 退出并启动桌面版。若用过自定义端口，请替换 `43176`。
 
 ## 编辑与保存
+
+下文以 macOS 桌面应用为例。
 
 - 新建空白导图后，中心主题自动进入标题编辑。也可双击任意节点编辑标题。在画布内选中节点后，按 `Tab` 添加子节点，按 `Enter` 添加同级节点。可拖动节点更改分支层级、折叠或展开分支，以及缩放画布。`⌘Z` 撤销，`⌘⇧Z` 重做。
 - `⌘F` 打开大纲中的查找，结果会显示匹配节点所属的分支。点「替换」可修改匹配的标题，双击大纲行也可编辑标题。顶部「属性」面板包含「节点样式」「布局与主题」和「节点备注」。底部工具栏提供「适应画布」、小地图、只读、专注和全屏演示。更多按键见「文件操作 → 键盘快捷键」。
@@ -80,10 +82,9 @@ npm run desktop
 
 ## 构建与验证
 
-完成[从源码运行](#从源码运行)中的依赖安装和画布资源准备后，在项目目录运行测试并打包。打包需要联网。
+完成[从源码运行](#从源码运行)中的依赖安装和画布资源准备后，可在各平台运行 `npm test`。在 Apple Silicon Mac 上，还可运行以下命令构建桌面应用。打包需要联网。
 
 ```sh
-npm test
 npm run package:mac
 ```
 
@@ -100,9 +101,15 @@ codesign --verify --deep --strict --verbose=2 \
 
 ## 浏览器入口
 
-在源码目录完成 `npm ci` 和 `npm run setup` 后，可运行 `npm run web` 打开示例目录，或运行 `npm run web -- --root "<导图目录>"` 打开自己的目录。`npm run open -- "<文件路径.smm>"` 会在浏览器打开指定文件。一次性链接会在当前标签页建立授权，刷新可继续编辑。另开独立标签页时，请通过原命令打开。
+在 macOS、Windows 和 Linux 上，运行 `npm run web -- --root "<导图目录>"` 可在默认浏览器中打开自己的目录，运行 `npm run open -- "<文件路径.smm>"` 可直接打开一份导图。编辑器由本机服务提供，导图保存在本机。一次性链接会在当前标签页建立授权，刷新可继续编辑。另开独立标签页时，请通过原命令打开。
 
-Windows 的浏览器启动器通过 `powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1` 生成。可在资源管理器的「打开方式」里选择「思枝」。macOS 的 `npm run install:mac` 会生成 `build/思枝 浏览器启动器.app`。
+在 Windows 上，可以从项目目录运行以下 PowerShell 命令注册浏览器启动器，再在资源管理器的「打开方式」里选择「思枝」。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
+```
+
+在 macOS 上，`npm run install:mac` 会生成 `build/思枝 浏览器启动器.app`。
 
 浏览器模式沿用项目的 [`local_mindmap` 配置](.codex/config.toml)。如需从其他本机工作区使用浏览器入口，可运行 `codex mcp add local_mindmap -- node "<项目绝对路径>/mcp.mjs"`。同一用户的默认连接位置一次由一个思维导图服务使用。切换前请先在当前应用保存并退出服务。
 
